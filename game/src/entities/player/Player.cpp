@@ -233,6 +233,7 @@ void Player::update(world::Map& map) {
 
 	// chill
 	if (!is_dead()) { map.is_frozen() ? add_chill(0.0002f) : add_chill(-0.0005f); }
+	if (catalog.wardrobe.has_hairstyle(ApparelHairstyle::scarf)) { add_chill(-0.001f); }
 	if (counters.chill.get() < 0.f) { counters.chill.reset(); }
 	if (counters.chill.get() >= 1.f) {
 		set_flag(PlayerFlags::frozen);
@@ -299,6 +300,7 @@ void Player::update(world::Map& map) {
 	distant_vicinity.set_position(get_collider().get_center() - distant_vicinity.get_dimensions() * 0.5f);
 	m_piggyback_socket = get_collider().get_top() + sf::Vector2f{-8.f * directions.actual.as_float(), -16.f};
 	m_head_socket = get_collider().get_top() + sf::Vector2f{-2.f * directions.actual.as_float(), -6.f};
+	m_scarf_socket = m_head_socket;
 
 	// reward sequences
 	if (!has_flag_set(PlayerFlags::console_open) && !has_flag_set(PlayerFlags::cutscene)) {
@@ -525,6 +527,7 @@ void Player::update(world::Map& map) {
 	}
 	Mobile::post_update(*m_services, map, *this);
 	if (m_headgear) { m_headgear->update(p_animatable.get_frame()); }
+	if (m_scarf) { m_scarf->update(*m_services, map, *this); }
 }
 
 void Player::frame_update() {
@@ -542,11 +545,7 @@ void Player::simple_update() {
 	if (piggybacker) { piggybacker->update(*m_services, *this); }
 	update_weapon_simple();
 	set_flag(PlayerFlags::special_render, false);
-	if (has_item_equipped("gas_mask") && !is_dead()) {
-		if (!m_headgear) { m_headgear.emplace(*m_services, 0, 1); }
-	} else {
-		if (m_headgear) { m_headgear.reset(); }
-	}
+	refresh_headgear();
 	if (m_headgear) { m_headgear->update(p_animatable.get_frame()); }
 	update_camera();
 }
@@ -675,6 +674,7 @@ void Player::render(automa::ServiceProvider& svc, sf::RenderWindow& win, sf::Vec
 		m_headgear->set_scale(p_animatable.get_sprite().getScale());
 		m_headgear->render(win, p_animatable.get_window_position());
 	}
+	if (m_scarf) { m_scarf->render(svc, win, cam); }
 
 	// light debug
 	auto lightpos = sf::RectangleShape{{2.f, 2.f}};
@@ -912,6 +912,25 @@ void Player::piggyback(int id) {
 void Player::add_toxicity(float amount) { counters.toxicity.update(amount); }
 
 void Player::add_chill(float amount) { counters.chill.update(amount); }
+
+void Player::refresh_headgear() {
+	auto const alive = !is_dead();
+	auto const has_gas_mask = has_item_equipped("gas_mask") && alive;
+	auto const has_scarf = catalog.wardrobe.has_hairstyle(ApparelHairstyle::scarf) && alive;
+
+	if (has_gas_mask) { m_services->soundboard.repeat_sound("gas_mask_breathing", 888U, {}, health.is_critical() ? 0.7f : 1.f); }
+
+	auto const desired_id = has_scarf ? 7 : has_gas_mask ? 0 : -1;
+	auto const desired_variant = has_scarf ? 0 : 1;
+
+	if (desired_id < 0) {
+		m_headgear.reset();
+	} else if (!m_headgear || m_headgear->id != desired_id) {
+		m_headgear.emplace(*m_services, desired_id, desired_variant);
+	}
+
+	if (!has_scarf) { m_scarf.reset(); }
+}
 
 auto Player::has_weapon(std::string_view tag) const -> bool {
 	if (!arsenal) { return false; }
@@ -1532,12 +1551,9 @@ void Player::handle_item_logic() {
 	if (has_item("golden_tiara") && m_services->quest_table.get_quest_progression("ashtown_bandit") < 5) { m_services->events.set_quest_progression_event.dispatch(23, 5); }
 	auto has_bonus_health = health.has_bonus() ? 1 : 0;
 	m_services->quest_table.set_quest_progression("bonus_health", has_bonus_health, QuestRequirementType::strict);
-	if (has_item_equipped("gas_mask") && !is_dead()) {
-		m_services->soundboard.repeat_sound("gas_mask_breathing", 888U, {}, health.is_critical() ? 0.7f : 1.f);
-		if (!m_headgear) { m_headgear.emplace(*m_services, 0, 1); }
-	} else {
-		if (m_headgear) { m_headgear.reset(); }
-	}
+
+	refresh_headgear();
+
 	if (has_item_equipped("flippers")) {
 		get_collider().p_physics_properties.water_friction = {0.96, 0.92};
 	} else {

@@ -44,7 +44,7 @@
       16,
       16
     ],
-    "interior": false,
+    "interior": true,
     "metagrid": [
       90,
       19
@@ -60,7 +60,6 @@
       "environmental_randomness": false,
       "interior": true,
       "lighting": false,
-      "sky_limit": 0,
       "timer": false,
       "toxic": false
     },
@@ -70,7 +69,7 @@
     },
     "special_drop_id": 0,
     "use_template": false,
-    "weather": null
+    "zone_id": 0
   },
   "tile": {
     "animated": [
@@ -1001,8 +1000,8 @@
         10,
         0,
         10,
-        0,
-        0,
+        501,
+        501,
         0,
         0,
         0,

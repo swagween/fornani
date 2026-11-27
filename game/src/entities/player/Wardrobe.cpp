@@ -4,12 +4,7 @@
 
 namespace fornani::player {
 
-Wardrobe::Wardrobe() {
-	m_outfit.insert({ApparelType::hairstyle, std::make_unique<Hairstyle>()});
-	m_outfit.insert({ApparelType::accessory, std::make_unique<Headgear>()});
-	m_outfit.insert({ApparelType::shirt, std::make_unique<Shirt>()});
-	m_outfit.insert({ApparelType::pants, std::make_unique<Pants>()});
-}
+Wardrobe::Wardrobe() = default;
 
 void Wardrobe::set_palette(sf::Texture& tex) { m_palette = tex; }
 
@@ -20,54 +15,80 @@ void Wardrobe::change_outfit(std::vector<std::pair<sf::Vector2<unsigned int>, sf
 }
 
 void Wardrobe::update(graphics::TextureUpdater& updater) {
-	switch (get_variant(ApparelType::pants)) {
-	case 0: change_outfit({{{2, 0}, sf::Color{76, 176, 199}}, {{3, 0}, sf::Color{55, 151, 174}}}); break;
-	case 1: change_outfit({{{2, 0}, sf::Color{215, 0, 75}}, {{3, 0}, sf::Color{160, 18, 63}}}); break;
-	case 2: change_outfit({{{2, 0}, sf::Color{229, 234, 160}}, {{3, 0}, sf::Color{196, 213, 119}}}); break;
-	case 3: change_outfit({{{2, 0}, sf::Color{33, 34, 30}}, {{3, 0}, sf::Color{20, 19, 16}}}); break;
-	case 4: change_outfit({{{2, 0}, sf::Color{33, 34, 30}}, {{3, 0}, sf::Color{20, 19, 16}}}); break;
-	case 5: change_outfit({{{2, 0}, sf::Color{33, 34, 30}}, {{3, 0}, sf::Color{20, 19, 16}}}); break;
-	case 6: change_outfit({{{2, 0}, sf::Color{160, 22, 85}}, {{3, 0}, sf::Color{115, 19, 109}}}); break;
+	sf::Image image = m_palette.copyToImage();
+
+	auto set = [&](sf::Vector2u position, sf::Color color) { image.setPixel(position, color); };
+
+	switch (static_cast<ApparelPants>(get_variant(ApparelType::pants))) {
+	case ApparelPants::standard:
+		set({2, 0}, {76, 176, 199});
+		set({3, 0}, {55, 151, 174});
+		break;
+	case ApparelPants::red_jeans:
+		set({2, 0}, {215, 0, 75});
+		set({3, 0}, {160, 18, 63});
+		break;
+	case ApparelPants::chalcedony_skirt:
+		set({2, 0}, {229, 234, 160});
+		set({3, 0}, {196, 213, 119});
+		break;
+	case ApparelPants::punk_pants:
+	case ApparelPants::ceremonial_skirt:
+		set({2, 0}, {33, 34, 30});
+		set({3, 0}, {20, 19, 16});
+		break;
+	}
+
+	switch (static_cast<ApparelHairstyle>(get_variant(ApparelType::hairstyle))) {
+	case ApparelHairstyle::standard:
+		set({0, 1}, sf::Color::White);
+		set({2, 1}, {156, 142, 212});
+		break;
+	case ApparelHairstyle::punk_hair:
+		set({0, 1}, {131, 52, 227});
+		set({2, 1}, {118, 114, 249});
+		break;
 	default: break;
 	}
-	switch (get_variant(ApparelType::hairstyle)) {
-	case 0: change_outfit({{{0, 1}, sf::Color{255, 255, 255}}, {{2, 1}, sf::Color{156, 142, 212}}}); break;
-	case 3: change_outfit({{{0, 1}, sf::Color{131, 52, 227}}, {{2, 1}, sf::Color{118, 114, 249}}}); break;
+
+	switch (static_cast<ApparelShirt>(get_variant(ApparelType::shirt))) {
+	case ApparelShirt::standard: set({3, 2}, {24, 34, 66}); break;
+	case ApparelShirt::chalcedony_shirt: set({3, 2}, {132, 113, 250}); break;
+	case ApparelShirt::punk_shirt: set({3, 2}, {194, 217, 211}); break;
+	case ApparelShirt::ceremonial_garb:
+		set({3, 2}, {33, 34, 30});
+		set({3, 0}, {20, 19, 16});
+		break;
 	default: break;
 	}
-	switch (get_variant(ApparelType::shirt)) {
-	case 0: change_outfit({{{3, 2}, sf::Color{24, 34, 66}}}); break;
-	case 2: change_outfit({{{3, 2}, sf::Color{132, 113, 250}}}); break;
-	case 3: change_outfit({{{3, 2}, sf::Color{194, 217, 211}}}); break;
-	case 4: change_outfit({{{3, 2}, sf::Color{33, 34, 30}}, {{3, 0}, sf::Color{20, 19, 16}}}); break;
-	case 5: change_outfit({{{3, 2}, sf::Color{33, 34, 30}}, {{3, 0}, sf::Color{20, 19, 16}}}); break;
-	case 6: change_outfit({{{3, 2}, sf::Color{12, 12, 20}}, {{3, 1}, sf::Color{234, 227, 255}}, {{0, 2}, sf::Color{234, 227, 255}}, {{1, 2}, sf::Color{234, 227, 255}}}); break;
-	default: break;
-	}
+
+	if (!m_palette.loadFromImage(image)) { NANI_LOG_WARN(m_logger, "Outfit palette could not be loaded."); }
+
 	updater.switch_to_palette(m_palette);
 }
 
 void Wardrobe::equip(ApparelType type, int variant) {
-	if (!m_outfit.contains(type)) {
-		NANI_LOG_DEBUG(m_logger, "Does not contain type {}", static_cast<int>(type));
-		return;
-	}
-	m_outfit.at(type)->set(variant);
+	auto const index = static_cast<std::size_t>(type);
+	if (index >= m_outfit.size()) { return; }
+	m_outfit[index] = variant;
 }
 
-void Wardrobe::unequip(ApparelType type) {
-	if (!m_outfit.contains(type)) { return; }
-	m_outfit.at(type)->set(0);
-}
+void Wardrobe::unequip(ApparelType type) { equip(type, 0); }
 
 int Wardrobe::get_variant(ApparelType type) const {
-	if (!m_outfit.contains(type)) { return 0; }
-	return m_outfit.at(type)->get_variant();
+	auto const index = static_cast<std::size_t>(type);
+	if (index >= m_outfit.size()) { return 0; }
+	return m_outfit[index];
 }
 
-std::array<int, static_cast<int>(ApparelType::END)> Wardrobe::get() {
-	return std::array<int, static_cast<int>(ApparelType::END)>{m_outfit.at(ApparelType::hairstyle)->get_variant(), m_outfit.at(ApparelType::accessory)->get_variant(), m_outfit.at(ApparelType::shirt)->get_variant(),
-															   m_outfit.at(ApparelType::pants)->get_variant()};
-}
+std::array<int, static_cast<int>(ApparelType::END)> Wardrobe::get() { return m_outfit; }
+
+auto Wardrobe::has_hairstyle(ApparelHairstyle test) const -> bool { return get_variant(ApparelType::hairstyle) == static_cast<int>(test); }
+
+auto Wardrobe::has_accessory(ApparelAccessory test) const -> bool { return get_variant(ApparelType::accessory) == static_cast<int>(test); }
+
+auto Wardrobe::has_shirt(ApparelShirt test) const -> bool { return get_variant(ApparelType::shirt) == static_cast<int>(test); }
+
+auto Wardrobe::has_pants(ApparelPants test) const -> bool { return get_variant(ApparelType::pants) == static_cast<int>(test); }
 
 } // namespace fornani::player

@@ -114,7 +114,7 @@ void MainIntro::update(automa::ServiceProvider& svc, SceneContext& context, worl
 			svc.ambience_player.play();
 			set_flag(MainIntroFlags::start_takeover, false);
 		}
-		svc.ambience_player.set_balance(m_outro.get_normalized());
+		svc.ambience_player.set_balance(m_outro.get_normalized(), svc.ticker.dt.count());
 	}
 
 	if (!context.transition.is(graphics::TransitionState::inactive)) {

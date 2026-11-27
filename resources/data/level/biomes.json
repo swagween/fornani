@@ -38,6 +38,7 @@
       "max_light": 3.0
     },
     "frozen": {
+      "ambience": { "interior": "wind", "exterior": "wind" },
       "black": [9, 7, 27],
       "max_light": 5.0,
       "tile_materials": [{ "lookup": 2, "material": 1 }],
@@ -52,7 +53,9 @@
         [255, 248, 172]
       ],
       "cold": true,
-      "door_shift": true
+      "door_shift": true,
+      "enemy_spawn": 53,
+      "water_level": -6.0
     },
     "greatwing": {
       "ambience": { "interior": "industrial", "exterior": "firstwind" },

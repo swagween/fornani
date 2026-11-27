@@ -28,7 +28,9 @@ class MusicPlayer {
 	void play_song_by_id(ResourceFinder const& finder, int id);
 	void play_once();
 	void play_looped();
-	void update();
+	void update(float const dt);
+	void set_night_mix(float value);
+	void update_gains();
 	void pause();
 	void stop();
 	void resume();
@@ -49,11 +51,14 @@ class MusicPlayer {
 
 	Volume volume{};
 
+	void debug_imgui();
+
   private:
 	void set_gain(float const to) { m_jukebox.set_gain(to); }
 	MusicPlayerState m_state{};
 	util::BitFlags<MusicPlayerFlags> m_flags{};
 	juke::Jukebox m_jukebox;
+	std::optional<juke::Jukebox> m_night_jukebox{};
 	juke::Jukebox m_ringtone;
 	std::string m_current_song{};
 	struct {
@@ -64,10 +69,15 @@ class MusicPlayer {
 	} m_filter{};
 
 	float m_balance{};
+	float m_night_mix{};
+	float m_fade{1.f};
+	float m_fade_target{1.f};
+	float m_fade_speed{1.f};
 
 	std::unordered_map<int, std::string> m_name_from_id{};
 
 	SoundMixer* m_mixer;
+	capo::IEngine* m_audio_engine;
 
 	io::Logger m_logger{"Audio"};
 };

@@ -154,7 +154,7 @@ void Train::render(sf::RenderWindow& win, graphics::DayNightShifter& shifter, sf
 	Entity::render(win, cam, 1.f);
 	if (m_editor) { return; }
 	if (!m_chain) { return; }
-	bool debug_draw = true;
+	bool debug_draw = debug::is_debug();
 	if (has_flag_set(TrainFlags::away)) { return; }
 	if (m_cars.size() != m_chain->links.size()) { return; }
 	p_animatable.center();

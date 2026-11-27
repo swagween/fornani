@@ -582,9 +582,15 @@ void Dojo::set_time_of_day(int const to) {
 	m_map->determine_weather();
 }
 
-void Dojo::fade_to_black() { p_context.transition.start(); }
+void Dojo::fade_to_black() {
+	p_context.transition.start();
+	p_services->music_player.fade_out(util::Sec{1.f});
+}
 
-void Dojo::fade_from_black() { p_context.transition.end(); }
+void Dojo::fade_from_black() {
+	p_context.transition.end();
+	p_services->music_player.fade_in(util::Sec{1.f});
+}
 
 void Dojo::handle_new_day() { p_services->quest_table.set_quest_progression("daily_gem", 0); }
 

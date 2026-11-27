@@ -121,6 +121,8 @@ auto WorldClock::get_rng(WorldClockInterval interval) const -> float {
 	return 0.f;
 }
 
+auto WorldClock::get_transition_multiplier(TimeOfDay const which) const -> float { return get_time_of_day() == which ? 1.f - get_transition() : 0.f; }
+
 std::string WorldClock::tod_as_string(TimeOfDay const tod) {
 	switch (tod) {
 	case TimeOfDay::dawn: return "Dawn"; break;

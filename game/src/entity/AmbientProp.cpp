@@ -12,6 +12,7 @@ AmbientProp::AmbientProp(automa::ServiceProvider& svc, dj::Json const& in) : Ent
 	auto const& in_data = svc.data.props[m_tag];
 	m_params.emplace(svc, in_data);
 	if (in["foreground"].as_bool()) { m_params->attributes.set(AmbientPropAttributes::foreground); }
+	if (in["no_draw"].as_bool()) { m_params->attributes.set(AmbientPropAttributes::no_draw); }
 	init(svc);
 }
 
@@ -78,7 +79,7 @@ void AmbientProp::update(automa::ServiceProvider& svc, world::Map& map, SceneCon
 		if (m_params->emitter) {
 			if (m_emitter_cooldown.is_almost_complete()) {
 				map.spawn_emitter(svc, m_params->emitter->tag, get_global_center() + m_params->emitter->offset, {UND::up});
-				m_emitter_cooldown.start(m_params->emitter->frequency);
+				m_emitter_cooldown.start(m_params->emitter->frequency + random::range(-m_params->emitter->frequency_variance, m_params->emitter->frequency_variance));
 			}
 		}
 		if (is_destructible() && is_interactable()) {
@@ -207,6 +208,7 @@ AmbientPropParameters::AmbientPropParameters(automa::ServiceProvider& svc, dj::J
 		auto params = vfx::EmitterParameters{};
 		params.tag = in["emitter"]["tag"].as_string();
 		params.frequency = in["emitter"]["frequency"].as<int>();
+		params.frequency_variance = in["emitter"]["frequency_variance"].as<int>();
 		emitter.emplace(params);
 	}
 }

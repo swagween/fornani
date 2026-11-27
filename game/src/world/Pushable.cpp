@@ -60,6 +60,8 @@ void Pushable::update(automa::ServiceProvider& svc, Map& map, player::Player& pl
 	m_blink.update();
 	get_collider().physics.acceleration = {};
 
+	if (m_intro.get() == 32) { reset(svc, map); }
+
 	collision_box.set_position(get_collider().physics.position - sf::Vector2f{0.f, 1.f});
 	energy = std::clamp(energy - dampen, 0.f, std::numeric_limits<float>::max());
 	if (energy < 0.2f) { energy = 0.f; }
@@ -254,12 +256,12 @@ void Pushable::on_hit(automa::ServiceProvider& svc, world::Map& map, arms::Proje
 void Pushable::reset(automa::ServiceProvider& svc, world::Map& map) {
 	auto label = size == 1 ? "small_explosion" : "large_explosion";
 	auto const channel = map.get_effect_channel();
-	map.spawn_effect(svc, label, get_collider().get_center(), {}, channel);
+	if (!m_intro.running()) { map.spawn_effect(svc, label, get_collider().get_center(), {}, channel); }
 	get_collider().physics.position = start_position;
 	get_collider().physics.zero();
 	get_collider().sync_components();
-	map.spawn_effect(svc, label, get_collider().get_center(), {}, channel);
 	energy = 0.f;
+	if (!m_intro.running()) { map.spawn_effect(svc, label, get_collider().get_center(), {}, channel); }
 }
 
 } // namespace fornani::world

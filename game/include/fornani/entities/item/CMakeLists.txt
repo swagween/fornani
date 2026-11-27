@@ -5,4 +5,5 @@ nani_add_headers(
         Item.hpp
         Loot.hpp
         Postcard.hpp
+        Scarf.hpp
 )

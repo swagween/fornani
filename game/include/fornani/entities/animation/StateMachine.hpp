@@ -19,6 +19,7 @@ struct StateMachine {
 	struct {
 		T actual{};
 		T desired{};
+		T previous{};
 	} p_state{};
 };
 

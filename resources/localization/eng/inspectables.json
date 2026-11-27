@@ -1243,6 +1243,21 @@
       }
     ]
   },
+  "darkness385022344429575": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "The ruins swallow him who journeys forth without a guiding light."
+            }
+          ]
+        ]
+      }
+    ]
+  },
   "death_road0": {
     "series": [
       {
@@ -1364,6 +1379,36 @@
           [
             {
               "message": "- Doug's House -"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "engine_room_log0": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"We'll power down any non-essential generators while we're here. These switches are tough to move even when well-oiled; I imagine it'd take quite a bit of firepower to get them to budge if this place freezes over!\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "engine_room_log385022343774214": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"We'll power down any non-essential generators while we're here. These switches are tough to move even when well-oiled; I imagine it'd take quite a bit of firepower to get them to budge if this place freezes over!\""
             }
           ]
         ]
@@ -2354,7 +2399,37 @@
       }
     ]
   },
+  "observatory_log_1385022343774235": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Lately, Caroline and I spend hours here every day. I think she misses home... Some days she swears to me she can still see Grand Island peeking over the sea of clouds.\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
   "observatory_log_20": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Carise has fallen ill again. Mary Ann thinks it's the altitude, but I suspect it's the cold. We approach the north-east side of Pixiote, which is eternally encased in snow.\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "observatory_log_2385022344560657": {
     "series": [
       {
         "hide_portrait": true,

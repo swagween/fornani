@@ -1448,5 +1448,44 @@
     "unique": true,
     "equippable": true,
     "rarity": 2
+  },
+  {
+    "tag": "scarf",
+    "category": 7,
+    "origin": [6, 0],
+    "actual_title": "Scarf",
+    "naive_description": "A wool scarf that ought to keep you sufficiently warm in cold areas.",
+    "unique": true,
+    "equippable": false,
+    "sellable": true,
+    "wearable": true,
+    "apparel_type": 2
+  },
+  {
+    "tag": "foredeck_key",
+    "category": 1,
+    "lookup": [8, 0],
+    "actual_title": "Foredeck Key",
+    "naive_description": "Grants access to Pioneer II's foredeck.",
+    "unique": true,
+    "is_key": true
+  },
+  {
+    "tag": "cellar_key",
+    "category": 1,
+    "lookup": [8, 0],
+    "actual_title": "Cellar Key",
+    "naive_description": "Grants access to Pioneer II's cellar.",
+    "unique": true,
+    "is_key": true
+  },
+  {
+    "tag": "dock_key",
+    "category": 1,
+    "lookup": [8, 0],
+    "actual_title": "Dock Key",
+    "naive_description": "Grants access to Pioneer II's front dock.",
+    "unique": true,
+    "is_key": true
   }
 ]

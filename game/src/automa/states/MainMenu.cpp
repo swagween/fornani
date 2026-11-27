@@ -35,7 +35,7 @@ MainMenu::MainMenu(ServiceProvider& svc, player::Player& player, AppContext& ctx
 	svc.ambience_player.load(svc.finder, "none");
 	svc.ambience_player.play();
 	loading.start();
-	svc.ambience_player.set_balance(1.f);
+	svc.ambience_player.set_balance(1.f, svc.ticker.dt.count());
 	svc.music_player.set_balance(0.f);
 
 	// main menu will not have a back button

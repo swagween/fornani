@@ -42,14 +42,14 @@ void Bed::update(automa::ServiceProvider& svc, world::Map& map, SceneContext& co
 		sparkler.deactivate();
 	}
 	if (flags.test(BedFlags::engaged)) {
-		svc.music_player.pause();
+		svc.music_player.fade_out(std::chrono::duration<float>{0.5f});
 		svc.data.respawn_all(); // respawn enemies
 		if (context.transition.has_waited(rest_time_v) && !context.console) {
 			flags.set(BedFlags::slept_in);
 			context.console = std::make_unique<gui::Console>(svc, svc.text.basic, "bed", gui::OutputType::gradual);
 			player.health.refill();
 			svc.soundboard.flags.item.set(audio::Item::heal);
-			svc.music_player.play_looped();
+			svc.music_player.fade_in(std::chrono::duration<float>{0.5f});
 			context.transition.end();
 			flags.reset(BedFlags::engaged);
 		}

@@ -202,6 +202,7 @@ void Vine::submit(Renderer& renderer) {
 	for (auto const& ball : m_treasure_balls) { ball->submit(renderer); }
 
 	for (auto [i, link] : std::views::enumerate(m_chain.links)) {
+		if (i >= encodings.size()) { continue; }
 		auto rotation_angle = (link.get_bob() - link.get_anchor()).normalized();
 		auto idx = 0;
 		if (m_angles > 1) { idx = spro.get_sprite_angle_index(); }

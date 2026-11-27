@@ -72,6 +72,9 @@ class Layer {
 	Grid grid;
 
   private:
+	void set_sprite(sf::Sprite& sprite, sf::Vector2f const cam) const;
+
+  private:
 	void generate_textures(sf::Texture const& tex, bool day_night_shift, bool temp);
 	void render(automa::ServiceProvider& svc, sf::RenderTarget& win, graphics::DayNightShifter& shifter, float fade, sf::Vector2f cam, LayerRenderFlags flags = {}) const;
 	void render(automa::ServiceProvider& svc, sf::RenderTarget& win, LightShader& shader, Palette& palette, graphics::DayNightShifter& shifter, float fade, sf::Vector2f cam, LayerRenderFlags flags = {}) const;
@@ -79,7 +82,6 @@ class Layer {
 	LayerType m_type{};
 	LayerTexture m_texture{};
 	std::optional<AnimatedLayerTexture> m_animated_texture{};
-	std::optional<sf::RenderTexture> m_barrier{};
 	util::Circuit m_current_frame{6};
 	float m_parallax;
 	util::BitFlags<LayerFlags> m_flags{};

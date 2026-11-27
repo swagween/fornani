@@ -82,7 +82,7 @@ void Water::update([[maybe_unused]] automa::ServiceProvider& svc, [[maybe_unused
 	auto const player_submerged = m_bounding_box.contains_point(player.get_collider().get_top() + sf::Vector2f{0.f, -2.f});
 	if (player_submerged) {
 		player.get_collider().set_flag(shape::ColliderFlags::on_ice, false);
-		if (map.get_temperature() > 0.35f && !map.is_warmed_up()) { player.freeze_solid(); }
+		if (map.get_temperature() > 0.35f && !map.is_warmed_up() && map.is_cold()) { player.freeze_solid(); }
 	}
 	if (player_submerged) {
 		player.get_collider().set_flag(shape::ColliderFlags::submerged);
@@ -138,7 +138,7 @@ void Water::update([[maybe_unused]] automa::ServiceProvider& svc, [[maybe_unused
 	}
 
 	m_wave_timer.update(m_type == WaterType::toxic ? 0.001f : 0.005f);
-	m_level = sf::Vector2f{0.f, map.get_water_level()};
+	m_level = sf::Vector2f{0.f, map.get_water_level() + map.get_biome_properties()["water_level"].as<float>()};
 	auto pos = get_world_position() == sf::Vector2f{0.f, 0.f} ? -constants::f_cell_vec : get_world_position();
 	m_bounding_box.set_position(pos);
 	m_bounding_box.set_position(m_bounding_box.get_position() - m_level);

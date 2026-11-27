@@ -36,6 +36,7 @@
 #include <fornani/entity/Vine.hpp>
 #include <fornani/entity/Water.hpp>
 #include <fornani/entity/special/ExpanderBlock.hpp>
+#include <fornani/entity/special/PowerSwitch.hpp>
 #include <fornani/graphics/Background.hpp>
 #include <fornani/graphics/Colors.hpp>
 #include <fornani/graphics/Renderer.hpp>
@@ -373,6 +374,23 @@ void Map::unserialize(automa::ServiceProvider& svc, int room_number, bool live) 
 	m_player_start.y = meta["player_start"][1].as<float>();
 	real_dimensions = {static_cast<float>(dimensions.x) * constants::f_cell_size, static_cast<float>(dimensions.y) * constants::f_cell_size};
 
+	// temperature
+	if (get_biome_properties()["cold"].as_bool()) { m_attributes.properties.set(MapProperties::cold); }
+	if (is_cold() && m_attributes.properties.test(MapProperties::interior)) {
+		m_attributes.properties.set(MapProperties::temperature_shift);
+		m_temperature_shift.emplace(1200);
+		m_temperature_shift->start();
+	}
+	// zone logic
+	m_zone_id = meta["zone_id"].as<data::ZoneState::underlying_type>();
+	if (svc.data.get_zone_state(m_zone_id) == 1U) {
+		flags.map_state.set(MapState::warmed_up);
+		if (m_temperature_shift) { m_temperature_shift->cancel(); }
+	} else {
+		flags.map_state.reset(MapState::warmed_up);
+		if (m_temperature_shift) { m_temperature_shift->start(); }
+	}
+
 	if (m_attributes.properties.test(MapProperties::lighting)) {
 		m_palette = Palette{get_biome_string(), svc.finder};
 		darken_factor = meta["shader"]["darken_factor"].as<float>();
@@ -401,19 +419,6 @@ void Map::unserialize(automa::ServiceProvider& svc, int room_number, bool live) 
 	if (!m_entity_texture.resize(u_dim)) { NANI_LOG_WARN(m_logger, "Failed to resize entity texture!"); }
 	if (!m_static_entity_texture.resize(u_dim)) { NANI_LOG_WARN(m_logger, "Failed to resize static entity texture!"); }
 	m_static_entity_texture.clear(colors::transparent);
-	if (get_biome_properties()["cold"].as_bool()) { m_attributes.properties.set(MapProperties::cold); }
-	if (is_cold() && m_attributes.properties.test(MapProperties::interior)) {
-		m_attributes.properties.set(MapProperties::temperature_shift);
-		m_temperature_shift.emplace(1200);
-		m_temperature_shift->start();
-	}
-
-	// zone logic
-	m_zone_id = meta["zone_id"].as<data::ZoneState::underlying_type>();
-	if (svc.data.get_zone_state(m_zone_id) == 1U) {
-		flags.map_state.set(MapState::warmed_up);
-		if (m_temperature_shift) { m_temperature_shift->cancel(); }
-	}
 
 	generate_collidable_layer(live);
 }
@@ -642,7 +647,6 @@ void Map::render(Renderer& renderer, automa::ServiceProvider& svc, sf::RenderWin
 	if (!debug::is_production()) {
 		for (auto portal : get_entities<Portal>()) { portal->render(win, cam, 1.f); }
 	}
-	for (auto& f : fire) { f.submit(renderer); }
 	renderer.flush();
 	for (auto& bed : beds) { bed.render(svc, win, cam); }
 	for (auto& chest : chests) { chest->render(win, cam); }
@@ -672,11 +676,11 @@ void Map::render(Renderer& renderer, automa::ServiceProvider& svc, sf::RenderWin
 	for (auto& emitter : active_emitters) { debug::is_greyblock() ? emitter->render(svc, win, cam) : emitter->submit(renderer); }
 	renderer.flush();
 	for (auto& plat : platforms) { has_property(MapProperties::lighting) ? plat->render(svc, m_entity_texture, cam) : plat->render(svc, win, cam); }
-	for (auto& breakable : breakables) { has_property(MapProperties::lighting) ? breakable->render(svc, m_entity_texture, cam) : breakable->render(svc, win, cam); }
+	for (auto& breakable : breakables) { has_property(MapProperties::lighting) && !is_warmed_up() ? breakable->render(svc, m_entity_texture, cam) : breakable->render(svc, win, cam); }
 	for (auto& incinerite : incinerite_blocks) { incinerite->render(svc, win, cam); }
 	for (auto& mine : mines) { mine->submit(renderer); }
 	for (auto& brittle : brittle_blocks) { brittle->render(svc, win, cam); }
-	for (auto& pushable : pushables) { has_property(MapProperties::lighting) ? pushable->render(svc, m_entity_texture, cam) : pushable->render(svc, win, cam); }
+	for (auto& pushable : pushables) { has_property(MapProperties::lighting) && !is_warmed_up() ? pushable->render(svc, m_entity_texture, cam) : pushable->render(svc, win, cam); }
 	for (auto& checkpoint : checkpoints) { checkpoint.render(svc, win, cam); }
 	for (auto& switch_block : switch_blocks) { switch_block->render(svc, win, cam); }
 	for (auto& switch_button : switch_buttons) { switch_button->render(svc, win, cam); }
@@ -722,6 +726,7 @@ void Map::render(Renderer& renderer, automa::ServiceProvider& svc, sf::RenderWin
 	// for (auto& destructible : destructibles) { destructible->render(svc, win, cam); }
 	for (auto d : get_entities<Destructible>()) { d->is_unlit() ? d->render(win, cam, 1.f) : d->render(m_entity_texture, cam); }
 	for (auto d : get_entities<ExpanderBlock>()) { d->is_unlit() ? d->render(win, cam, 1.f) : d->render(m_entity_texture, cam); }
+	for (auto d : get_entities<PowerSwitch>()) { d->is_unlit() ? d->render(win, cam, 1.f) : d->render(m_entity_texture, cam); }
 
 	if (m_entities) {
 		for (auto v : get_entities<Vine>()) {
@@ -828,6 +833,7 @@ void Map::render_background(Renderer& renderer, automa::ServiceProvider& svc, sf
 					for (auto t : get_entities<Train>()) { m_attributes.properties.test(MapProperties::day_night_shift) ? t->render(win, m_camera_effects.shifter, cam) : t->render(win, cam, 1.f); }
 					for (auto i : get_entities<Interactable>()) { i->render(win, cam, 1.f); }
 				}
+				for (auto& f : fire) { f.submit(renderer); }
 			}
 			if (m_attributes.properties.test(MapProperties::lighting) && m_palette && shader && !layer->ignore_lighting()) {
 				shader->finalize(svc.data.biomes["properties"][get_biome_string()]["max_light"].as<float>());
@@ -1030,7 +1036,7 @@ void Map::manage_projectiles(automa::ServiceProvider& svc) {
 		for (auto& breakable : breakables) { breakable->on_hit(svc, *this, proj); }
 		for (auto& pushable : pushables) { pushable->on_hit(svc, *this, proj); }
 		for (auto destructible : get_entities<Destructible>()) { destructible->on_hit(svc, *this, proj); }
-		for (auto eb : get_entities<ExpanderBlock>()) { eb->on_hit(svc, *this, proj); }
+		for (auto eb : get_entities<SpecialBlock>()) { eb->on_hit(svc, *this, proj); }
 		for (auto& block : switch_blocks) { block->on_hit(svc, *this, proj); }
 		for (auto& enemy : enemy_catalog.enemies) { enemy->on_hit(svc, *this, proj, *player); }
 		for (auto& incinerite : incinerite_blocks) { incinerite->on_hit(svc, *this, proj); }
@@ -1045,7 +1051,7 @@ void Map::manage_projectiles(automa::ServiceProvider& svc) {
 
 void Map::generate_collidable_layer(bool live) {
 	auto train_style = get_style_id() == 1 ? 1 : 0;
-	auto pushable_offset = sf::Vector2f{1.f, 0.f};
+	auto const pushable_offset = sf::Vector2f{1.f, -0.1f};
 	auto const has_materials = get_biome_properties()["tile_materials"].is_array();
 	auto const& materials = get_biome_properties()["tile_materials"].as_array();
 	for (auto& cell : get_middleground()->grid.cells) {
@@ -1060,7 +1066,7 @@ void Map::generate_collidable_layer(bool live) {
 			spikes.push_back(Spike(*m_services, cell.position(), get_middleground()->grid.get_solid_neighbors(cell.one_d_index), m_biome.get_label(), m_biome.get_id()));
 			m_static_entity_texture.draw(spikes.back());
 		}
-		if (cell.is_spawner()) { spawners.push_back(Spawner(*m_services, cell.get_global_center(), 5)); }
+		if (cell.is_spawner()) { spawners.push_back(Spawner(*m_services, cell.get_global_center(), get_biome_properties()["enemy_spawn"].as<int>())); }
 		if (cell.is_target()) { target_points.push_back(cell.get_global_center()); }
 		if (cell.is_home()) { home_points.push_back(cell.get_global_center()); }
 		if (cell.is_incinerite()) { incinerite_blocks.push_back(std::make_unique<Incinerite>(*m_services, *this, cell.position(), chunk_id, IncineriteVariant::incinerite)); }
@@ -1605,9 +1611,9 @@ void Map::sound_impact() {
 	set_balance(0.f, audio::BalanceTarget::music);
 	set_balance(0.f, audio::BalanceTarget::ambience);
 	update_balance(*m_services);
-	m_services->ambience_player.set_balance(0.f);
+	m_services->ambience_player.set_balance(0.f, m_services->ticker.dt.count());
 	m_services->music_player.set_balance(1.f);
-	m_services->music_player.update();
+	m_services->music_player.update(m_services->ticker.dt.count());
 }
 
 void Map::set_warmed_up(bool const to) {

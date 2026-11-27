@@ -42,7 +42,7 @@ void GameplayState::tick_update(ServiceProvider& svc, capo::IEngine& engine) {
 		return;
 	}
 
-	svc.ambience_player.set_balance(m_map->get_ambience_balance());
+	svc.ambience_player.set_balance(m_map->get_ambience_balance(), svc.ticker.dt.count());
 	svc.music_player.set_balance(1.f - m_map->get_music_balance());
 
 	if (p_pause_window) {

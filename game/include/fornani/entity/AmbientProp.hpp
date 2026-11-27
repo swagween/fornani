@@ -14,7 +14,7 @@ namespace fornani {
 
 class FlatShader;
 
-enum class AmbientPropAttributes : std::uint8_t { foreground, audio };
+enum class AmbientPropAttributes : std::uint8_t { foreground, audio, no_draw };
 enum class AmbientPropFlags : std::uint8_t { interactable, flat_shaded, light_shaded, hidden };
 
 struct AmbientColor : public Color {
@@ -63,6 +63,7 @@ class AmbientProp : public Entity {
 	[[nodiscard]] auto is_flat_shaded() const -> bool { return m_flags.test(AmbientPropFlags::flat_shaded); }
 	[[nodiscard]] auto is_light_shaded() const -> bool { return m_flags.test(AmbientPropFlags::light_shaded); }
 	[[nodiscard]] auto is_hidden() const -> bool { return m_flags.test(AmbientPropFlags::hidden); }
+	[[nodiscard]] auto no_draw() const -> bool { return m_params ? m_params->attributes.test(AmbientPropAttributes::no_draw) : false; }
 	[[nodiscard]] auto is_destructible() const -> bool { return m_health.has_value(); }
 	[[nodiscard]] auto is_destroyed() const -> bool { return is_destructible() ? m_health->is_dead() : false; }
 	[[nodiscard]] auto get_depth() const -> float { return m_variables.depth; }

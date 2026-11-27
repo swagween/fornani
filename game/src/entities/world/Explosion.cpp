@@ -10,7 +10,7 @@ namespace fornani::world {
 Explosion::Explosion(automa::ServiceProvider& svc, arms::Team team, sf::Vector2f position, float radius, bool stun) : m_sensor{radius}, m_lifetime{8}, m_team{team} {
 	m_lifetime.start();
 	m_sensor.set_position(position);
-	stun ? svc.soundboard.play_sound("stun") : svc.soundboard.flags.arms.set(audio::Arms::frag_grenade);
+	stun ? svc.soundboard.play_sound("stun", position) : svc.soundboard.play_sound("frag_grenade", position);
 	set_flag(ExplosionFlags::stun, stun);
 }
 

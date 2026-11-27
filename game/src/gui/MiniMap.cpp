@@ -220,7 +220,10 @@ void MiniMap::render(automa::ServiceProvider& svc, sf::RenderWindow& win, player
 			}
 		}
 		if (m_map_sprite->getGlobalBounds().contains(svc.window->f_center_screen())) {
-			if (svc.data.is_room_discovered(room->get_id())) { m_currently_hovered_room = room->get_id(); }
+			auto const map_data = svc.data.get_map_json_from_id(room->get_id());
+			if (!map_data) { continue; }
+			auto const& result = std::move(*map_data);
+			if (svc.data.is_room_discovered(room->get_id()) && !result.get()["meta"]["properties"]["hidden"].as_bool()) { m_currently_hovered_room = room->get_id(); }
 			if (m_currently_hovered_room != m_previously_hovered_room && has_flag_set(MiniMapFlags::open)) { svc.soundboard.play_sound("pioneer_pap"); }
 			m_previously_hovered_room = m_currently_hovered_room;
 		}
@@ -236,6 +239,7 @@ void MiniMap::render(automa::ServiceProvider& svc, sf::RenderWindow& win, player
 		for (auto& element : m_markers) {
 			auto skip = element.type != MapIconFlags::quest && element.type != MapIconFlags::chest && element.type != MapIconFlags::landmark && element.type != MapIconFlags::boss;
 			if (!svc.data.is_room_discovered(element.room_id) && skip) { continue; }
+			if (element.type == MapIconFlags::save && !player.has_item("save_plugin")) { continue; }
 			icon_sprite.setTextureRect(sf::IntRect{{icon_dim * flash_frame.get(), static_cast<int>(element.type) * icon_dim}, {icon_dim, icon_dim}});
 			icon_sprite.setPosition((element.position * get_ratio() + m_physics.position).componentWiseDiv(scaled_port.size));
 			element.window_position = (element.position * get_ratio() + m_physics.position).componentWiseDiv(scaled_port.size);

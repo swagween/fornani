@@ -22,6 +22,7 @@
 #include <fornani/entities/enemy/catalog/Demon.hpp>
 #include <fornani/entities/enemy/catalog/DogfightHulmet.hpp>
 #include <fornani/entities/enemy/catalog/DumpsterDiver.hpp>
+#include <fornani/entities/enemy/catalog/DustBunny.hpp>
 #include <fornani/entities/enemy/catalog/Eyebit.hpp>
 #include <fornani/entities/enemy/catalog/Eyebot.hpp>
 #include <fornani/entities/enemy/catalog/Fiend.hpp>
@@ -108,6 +109,7 @@ EnemyCatalog::EnemyCatalog(automa::ServiceProvider& svc) {
 	EnemyRegistry::register_factory(50, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<Spewer>(svc, map); });
 	EnemyRegistry::register_factory(51, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<DogfightHulmet>(svc, map); });
 	EnemyRegistry::register_factory(52, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<DogfightNimbus>(svc, map); });
+	EnemyRegistry::register_factory(53, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<DustBunny>(svc, map, p.variant); });
 }
 
 void EnemyCatalog::update() {

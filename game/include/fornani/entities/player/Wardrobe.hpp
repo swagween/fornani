@@ -17,50 +17,8 @@ namespace fornani::player {
 enum class ApparelType : std::uint8_t { hairstyle, accessory, shirt, pants, END };
 enum class ApparelPants : std::uint8_t { standard, red_jeans, chalcedony_skirt, punk_pants, ceremonial_skirt };
 enum class ApparelShirt : std::uint8_t { standard, skycorps_tee, chalcedony_shirt, punk_shirt, ceremonial_garb };
-enum class ApparelHeadgear : std::uint8_t { standard, head_lamp, gas_mask, sporty_cap };
-enum class ApparelHairstyle : std::uint8_t { standard, bob_cut, ponytail, punk_hair };
-
-class Apparel : public Polymorphic {
-  public:
-	virtual int get_variant() const { return 0; };
-	virtual void set(int to) {}
-};
-
-class Pants : public Apparel {
-  public:
-	int get_variant() const override { return static_cast<int>(m_variant); }
-	void set(int to) override { m_variant = static_cast<ApparelPants>(to); }
-
-  private:
-	ApparelPants m_variant{};
-};
-
-class Shirt : public Apparel {
-  public:
-	int get_variant() const override { return static_cast<int>(m_variant); }
-	void set(int to) override { m_variant = static_cast<ApparelShirt>(to); }
-
-  private:
-	ApparelShirt m_variant{};
-};
-
-class Headgear : public Apparel {
-  public:
-	int get_variant() const override { return static_cast<int>(m_variant); }
-	void set(int to) override { m_variant = static_cast<ApparelHeadgear>(to); }
-
-  private:
-	ApparelHeadgear m_variant{};
-};
-
-class Hairstyle : public Apparel {
-  public:
-	int get_variant() const override { return static_cast<int>(m_variant); }
-	void set(int to) override { m_variant = static_cast<ApparelHairstyle>(to); }
-
-  private:
-	ApparelHairstyle m_variant{};
-};
+enum class ApparelAccessory : std::uint8_t { none };
+enum class ApparelHairstyle : std::uint8_t { standard, gas_mask, tiara, punk_hair, pioneer_helmet, ceremonial_headdress, kariba_helmet, scarf };
 
 class Wardrobe {
   public:
@@ -73,10 +31,15 @@ class Wardrobe {
 	int get_variant(ApparelType type) const;
 	std::array<int, static_cast<int>(ApparelType::END)> get();
 
-  private:
-	std::unordered_map<ApparelType, std::unique_ptr<Apparel>> m_outfit{};
-	sf::Texture m_palette{};
+	[[nodiscard]] auto has_hairstyle(ApparelHairstyle test) const -> bool;
+	[[nodiscard]] auto has_accessory(ApparelAccessory test) const -> bool;
+	[[nodiscard]] auto has_shirt(ApparelShirt test) const -> bool;
+	[[nodiscard]] auto has_pants(ApparelPants test) const -> bool;
 
+  private:
+	std::array<int, static_cast<int>(ApparelType::END)> m_outfit{};
+
+	sf::Texture m_palette{};
 	io::Logger m_logger{"entities"};
 };
 

@@ -212,11 +212,6 @@ void DataManager::load_game_data(ResourceFinder& finder) {
 	enemy = *dj::Json::from_file((finder.resource_path() + "/data/enemy/enemy_params.json").c_str());
 	assert(!enemy.is_null());
 
-	frdog = *dj::Json::from_file((finder.resource_path() + "/data/enemy/frdog.json").c_str());
-	assert(!frdog.is_null());
-	hulmet = *dj::Json::from_file((finder.resource_path() + "/data/enemy/hulmet.json").c_str());
-	assert(!hulmet.is_null());
-
 	menu = *dj::Json::from_file((finder.resource_path() + "/data/gui/menu.json").c_str());
 	assert(!menu.is_null());
 	background = *dj::Json::from_file((finder.resource_path() + "/data/level/background_behaviors.json").c_str());

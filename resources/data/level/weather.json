@@ -3,6 +3,7 @@
     "ambience": "rain",
     "density": 1,
     "effect": "raindrop",
+    "background": "rain",
     "framerate": 8,
     "type": "rain",
     "layers": [
@@ -32,5 +33,22 @@
     "x_reflection": true,
     "y_reflection": true,
     "speed": 0.35
+  },
+  "heavy_rain": {
+    "ambience": "rain",
+    "density": 1,
+    "effect": "raindrop",
+    "framerate": 8,
+    "type": "rain",
+    "layers": [
+      { "parallax": 0.7, "render_order": 2 },
+      { "parallax": 0.8, "render_order": 2 },
+      { "parallax": 0.9, "render_order": 2 },
+      { "parallax": 1.0, "render_order": 1 },
+      { "parallax": 1.05, "render_order": 1 },
+      { "parallax": 1.1, "render_order": 0 },
+      { "parallax": 1.15, "render_order": 0 }
+    ],
+    "frames": 16
   }
 }

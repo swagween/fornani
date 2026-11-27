@@ -15,6 +15,7 @@ class SpecialBlock : public Entity {
 	SpecialBlock(automa::ServiceProvider& svc, world::Map& map, dj::Json const& in);
 	SpecialBlock(automa::ServiceProvider& svc, sf::Vector2u dimensions, int id, std::string_view label, util::BitFlags<SpecialBlockAttributes> attributes = {});
 	[[nodiscard]] virtual auto get_type() const -> std::string_view { return "default"; }
+	virtual void on_hit(automa::ServiceProvider& svc, world::Map& map, arms::Projectile& proj);
 	void serialize(dj::Json& out) override;
 	void unserialize(dj::Json const& in) override;
 	void update([[maybe_unused]] automa::ServiceProvider& svc, [[maybe_unused]] world::Map& map, [[maybe_unused]] SceneContext& context, [[maybe_unused]] player::Player& player) override;
@@ -22,7 +23,6 @@ class SpecialBlock : public Entity {
 	void render(sf::RenderWindow& win, sf::Vector2f cam, float size) override;
 
 	void init(automa::ServiceProvider& svc, dj::Json const& in);
-	void on_hit(automa::ServiceProvider& svc, world::Map& map, arms::Projectile& proj);
 
 	[[nodiscard]] auto get_collider() const -> shape::Collider& { return collider.value().get().get_reference(); }
 	[[nodiscard]] auto has_collider() const -> bool { return collider.has_value(); }

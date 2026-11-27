@@ -11,6 +11,7 @@ nani_add_headers(
         Demon.hpp
         DogfightHulmet.hpp
         DumpsterDiver.hpp
+        DustBunny.hpp
         Eyebit.hpp
         Eyebot.hpp
         Fiend.hpp

@@ -7,9 +7,9 @@
 namespace fornani {
 
 struct ShakeParameters {
-	float energy{};
-	int frequency{};
-	int lifetime{};
+	float energy{2.f};
+	int frequency{8};
+	int lifetime{800};
 };
 
 class Shaker {

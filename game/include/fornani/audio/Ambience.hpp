@@ -20,7 +20,7 @@ class Ambience {
 	explicit Ambience(capo::IEngine& audio_engine, SoundMixer& mixer);
 	void load(ResourceFinder& finder, std::string_view source);
 	void play();
-	void set_balance(double balance);
+	void set_balance(double balance, float const dt);
 
 	Volume volume{};
 	struct {

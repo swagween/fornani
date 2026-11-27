@@ -16,6 +16,7 @@ struct EmitterParameters {
 	sf::Vector2f dimensions{16.f, 16.f};
 	sf::Vector2f offset{};
 	Direction direction{UND::up};
+	int frequency_variance{};
 };
 
 class Emitter : public Flaggable<EmitterFlags> {

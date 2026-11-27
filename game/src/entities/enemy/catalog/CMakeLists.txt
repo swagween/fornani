@@ -11,6 +11,7 @@ nani_add_sources(
         Demon.cpp
         DogfightHulmet.cpp
         DumpsterDiver.cpp
+        DustBunny.cpp
         Eyebit.cpp
         Eyebot.cpp
         Fiend.cpp

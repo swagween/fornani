@@ -249,7 +249,7 @@
     {
       "folder": "firstwind",
       "label": "plat_test.json",
-      "region": "overturned",
+      "region": "junkyard",
       "room_id": 123213
     },
     {
@@ -395,6 +395,12 @@
       "label": "gallery.json",
       "region": "frozen",
       "room_id": 1910
+    },
+    {
+      "folder": "frozen",
+      "label": "hall.json",
+      "region": "frozen",
+      "room_id": 1928
     },
     {
       "folder": "frozen",

@@ -175,7 +175,7 @@ void Game::run(capo::IEngine& audio_engine, bool demo, int room_id, std::filesys
 		services.ticker.tick([this, has_focus, &ctx_bar = ctx_bar, &services = services, &audio_engine = audio_engine] {
 			services.input_system.sync_mouse(services.window->get());
 			if (has_focus) { services.input_system.update(); }
-			services.music_player.update();
+			services.music_player.update(services.ticker.dt.count());
 			if (services.input_system.digital(input::DigitalAction::menu_back).triggered && m_game_menu) {
 				if (m_game_menu.value()->get_current_state().is_ready()) {
 					m_game_menu.value()->get_current_state().on_exit();
@@ -239,6 +239,7 @@ void Game::run(capo::IEngine& audio_engine, bool demo, int room_id, std::filesys
 			m_cursor->set_position(services.input_system.get_mouse_position());
 			if (services.input_system.is_mouse_active()) { services.window->get().draw(*m_cursor); }
 		}
+		if (debug::is_debug()) { services.music_player.debug_imgui(); }
 
 #if !defined(FORNANI_PRODUCTION)
 		ImGui::SFML::Render(services.window->get());

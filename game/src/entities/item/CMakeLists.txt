@@ -4,5 +4,6 @@ nani_add_sources(
         HeldItem.cpp
         Item.cpp
         Loot.cpp
+        Scarf.cpp
         Postcard.cpp
 )

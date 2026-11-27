@@ -25,9 +25,9 @@ void Ambience::play() {
 	tracks.closed.play_looped();
 }
 
-void Ambience::set_balance(double balance) {
-	tracks.open.update();
-	tracks.closed.update();
+void Ambience::set_balance(double balance, float const dt) {
+	tracks.open.update(dt);
+	tracks.closed.update(dt);
 	auto actual = balance * m_mixer->mix(volume.get());
 	auto inverse = (1.0 - balance) * m_mixer->mix(volume.get());
 	tracks.open.set_gain(static_cast<float>(actual));

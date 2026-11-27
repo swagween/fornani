@@ -78,7 +78,7 @@ void PopupHandler::launch(fornani::automa::ServiceProvider& svc, fornani::Resour
 		static int height{1};
 		static int id{};
 
-		constexpr char const* type_names[] = {"Special Block", "Expander"};
+		constexpr char const* type_names[] = {"Special Block", "expander", "power_switch"};
 
 		ImGui::Separator();
 		ImGui::Combo("Block Type", &type_index, type_names, IM_ARRAYSIZE(type_names));

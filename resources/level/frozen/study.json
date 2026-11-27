@@ -131,7 +131,7 @@
     ],
     "interior": true,
     "metagrid": [
-      141,
+      140,
       27
     ],
     "minimap": true,
@@ -143,6 +143,7 @@
     "properties": {
       "day_night_shift": false,
       "environmental_randomness": false,
+      "hidden": false,
       "interior": true,
       "lighting": true,
       "timer": false,

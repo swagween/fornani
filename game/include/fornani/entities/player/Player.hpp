@@ -8,6 +8,7 @@
 #include <fornani/entities/item/Drop.hpp>
 #include <fornani/entities/item/Headgear.hpp>
 #include <fornani/entities/item/HeldItem.hpp>
+#include <fornani/entities/item/Scarf.hpp>
 #include <fornani/entities/packages/Caution.hpp>
 #include <fornani/entities/packages/Health.hpp>
 #include <fornani/entities/player/Catalog.hpp>
@@ -228,6 +229,7 @@ class Player final : public Mobile, public Flaggable<PlayerFlags> {
 	void reveal_item(int id) { catalog.inventory.reveal_item(id); }
 	void add_toxicity(float amount = 0.1f);
 	void add_chill(float amount = 0.1f);
+	void refresh_headgear();
 
 	// state
 	[[nodiscard]] auto alive() const -> bool { return !health.is_dead(); }
@@ -262,6 +264,7 @@ class Player final : public Mobile, public Flaggable<PlayerFlags> {
 	[[nodiscard]] auto switched_weapon() -> bool { return hotbar->switched() || consume_flag(PlayerFlags::refresh_weapons); }
 	[[nodiscard]] auto firing_weapon() -> bool { return controller.shot(); }
 	[[nodiscard]] auto get_piggyback_socket() const -> sf::Vector2f { return m_piggyback_socket; }
+	[[nodiscard]] auto get_scarf_socket() const -> sf::Vector2f { return m_scarf_socket; }
 	[[nodiscard]] auto get_camera_position() const -> sf::Vector2f { return m_camera.camera.get_position(); }
 	[[nodiscard]] auto get_actual_camera_position() const -> sf::Vector2f { return m_camera.camera.get_actual_position(); }
 	[[nodiscard]] auto get_camera_center() const -> sf::Vector2f { return m_camera.camera.get_center(); }
@@ -419,6 +422,7 @@ class Player final : public Mobile, public Flaggable<PlayerFlags> {
 	std::optional<PlayerDeathType> m_death_type{};
 	std::optional<item::HeldItem> m_currently_held_item{};
 	std::optional<item::Headgear> m_headgear{};
+	std::optional<item::Scarf> m_scarf{};
 	std::optional<world::Map*> m_map;
 
 	CornerSensor m_corner_sensor;
@@ -461,6 +465,7 @@ class Player final : public Mobile, public Flaggable<PlayerFlags> {
 	sf::Vector2f m_shake_offset{};
 	sf::Vector2f m_weapon_socket{};
 	sf::Vector2f m_piggyback_socket{};
+	sf::Vector2f m_scarf_socket{};
 	sf::Vector2f m_head_socket{};
 	sf::Vector2f m_demo_position{};
 	components::SteeringComponent m_ear{};

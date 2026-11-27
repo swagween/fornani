@@ -128,7 +128,8 @@
     "radius": 16.0,
     "dimensions": [16, 16],
     "offset": [0.0, 0.0],
-    "emitter": { "tag": "exhaust", "frequency": 100, "offset": [0.0, -16.0] }
+    "no_draw": true,
+    "emitter": { "tag": "exhaust", "frequency": 100, "frequency_variance": 30, "offset": [0.0, -16.0] }
   },
   "drill": {
     "category": "structure",
