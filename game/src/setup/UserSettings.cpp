@@ -56,6 +56,7 @@ void UserSettings::set_user_settings(automa::ServiceProvider& svc, Localization&
 	m_settings["ambience_volume"] ? svc.ambience_player.volume.set_base(m_settings["ambience_volume"].as<double>()) : svc.ambience_player.volume.set_base(default_base_volume_v);
 	m_settings["sfx_volume"] ? svc.soundboard.volume.set_base(m_settings["sfx_volume"].as<double>()) : svc.soundboard.volume.set_base(default_base_volume_v);
 	svc.world_clock.set_military(m_settings["military_time"].as_bool());
+	if (m_settings["joystick_sensitivity"][0].as<float>() > 0.f) { svc.input_system.set_joystick_sensitivity({m_settings["joystick_sensitivity"][0].as<float>(), m_settings["joystick_sensitivity"][1].as<float>()}); }
 
 	localization.set_language(m_settings["language"].as_string());
 	NANI_LOG_INFO(m_logger, "Set Language to {}", localization.get_language_title());
@@ -79,6 +80,10 @@ void UserSettings::save_user_settings(automa::ServiceProvider& svc) {
 	m_settings["sfx_volume"] = svc.soundboard.volume.get_base();
 	m_settings["fullscreen"] = svc.fullscreen();
 	m_settings["military_time"] = svc.world_clock.is_military();
+	m_settings["military_time"] = svc.world_clock.is_military();
+	m_settings["joystick_sensitivity"] = dj::Json::empty_array();
+	m_settings["joystick_sensitivity"].push_back(svc.input_system.get_joystick_sensitivity().x);
+	m_settings["joystick_sensitivity"].push_back(svc.input_system.get_joystick_sensitivity().y);
 	write_to_file(svc.finder);
 }
 

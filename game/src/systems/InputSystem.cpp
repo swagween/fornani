@@ -7,9 +7,10 @@
 
 namespace fornani::input {
 
-constexpr auto default_joystick_sensitivity_v = 0.2f;
-constexpr auto analog_press_threshold_v = 0.25f;
-constexpr auto analog_release_threshold_v = 0.2f;
+constexpr auto default_joystick_sensitivity_v = 0.4f;
+constexpr auto max_joystick_throttle_v = 0.99f;
+constexpr auto min_joystick_throttle_v = 0.01f;
+constexpr auto max_analog_input_v = 0.95f;
 
 static auto get_action_set_from_action(AnalogAction action) -> ActionSet {
 	switch (action) {
@@ -56,7 +57,7 @@ static auto get_action_set_from_action(DigitalAction action) -> ActionSet {
 	return ActionSet::Platformer; // This will never be hit
 }
 
-InputSystem::InputSystem(ResourceFinder& finder, io::Loader& loader) : m_stick_sensitivity{default_joystick_sensitivity_v}, m_mouse_active{1200} {
+InputSystem::InputSystem(ResourceFinder& finder, io::Loader& loader) : m_mouse_active{1200}, m_joystick_sensitivity{default_joystick_sensitivity_v, default_joystick_sensitivity_v}, m_vertical_sensitivity_multiplier{0.2f} {
 	loader.add(
 		[&] {
 			NANI_LOG_INFO(m_logger, "Initializing Steam Input");
@@ -297,8 +298,8 @@ void InputSystem::gather_raw_input() {
 		}
 
 		raw.active = is_action_allowed(action);
-		if (std::abs(raw.x) > analog_press_threshold_v) { m_last_device_used = InputDevice::gamepad; }
-		if (std::abs(raw.y) > analog_press_threshold_v) { m_last_device_used = InputDevice::gamepad; }
+		if (std::abs(raw.x) > get_joystick_threshold().x) { m_last_device_used = InputDevice::gamepad; }
+		if (std::abs(raw.y) > get_joystick_threshold().y) { m_last_device_used = InputDevice::gamepad; }
 	}
 }
 
@@ -443,20 +444,25 @@ bool InputSystem::query_digital_axis(MoveDirection dir, DigitalActionQueryType t
 auto InputSystem::direction_triggered(AnalogAction action, MoveDirection dir) const -> bool {
 	if (is_gamepad()) {
 		auto const& a = analog(action);
-		return analog_axis_value(a, dir, true) <= analog_press_threshold_v && analog_axis_value(a, dir) > analog_press_threshold_v;
+		auto const& axis = dir == MoveDirection::up || dir == MoveDirection::down ? get_joystick_threshold().y * m_vertical_sensitivity_multiplier : get_joystick_threshold().x;
+		return analog_axis_value(a, dir, true) <= axis && analog_axis_value(a, dir) > axis;
 	}
 	return query_digital_axis(dir, DigitalActionQueryType::triggered);
 }
 
 auto InputSystem::direction_held(AnalogAction action, MoveDirection dir) const -> bool {
-	if (is_gamepad()) { return analog_axis_value(analog(action), dir) > analog_press_threshold_v; }
+	if (is_gamepad()) {
+		auto const& axis = dir == MoveDirection::up || dir == MoveDirection::down ? get_joystick_threshold().y * m_vertical_sensitivity_multiplier : get_joystick_threshold().x;
+		return analog_axis_value(analog(action), dir) > axis;
+	}
 	return query_digital_axis(dir, DigitalActionQueryType::held);
 }
 
 auto InputSystem::direction_released(AnalogAction action, MoveDirection dir) const -> bool {
 	if (is_gamepad()) {
 		auto const& a = analog(action);
-		return analog_axis_value(a, dir, true) >= analog_release_threshold_v && analog_axis_value(a, dir) < analog_release_threshold_v;
+		auto const& axis = dir == MoveDirection::up || dir == MoveDirection::down ? get_joystick_threshold().y * m_vertical_sensitivity_multiplier : get_joystick_threshold().x;
+		return analog_axis_value(a, dir, true) >= axis && analog_axis_value(a, dir) < axis;
 	}
 	return query_digital_axis(dir, DigitalActionQueryType::released);
 }
@@ -504,25 +510,49 @@ auto InputSystem::get_primary_keyboard_binding(DigitalAction action) const -> sf
 
 auto InputSystem::get_secondary_keyboard_binding(DigitalAction action) const -> sf::Keyboard::Scancode { return m_digital_actions.at(action).secondary_binding; }
 
-auto InputSystem::get_joystick_throttle(AnalogAction action) const -> sf::Vector2f { return {analog(action).x, analog(action).y}; }
+auto InputSystem::get_joystick_throttle(AnalogAction action) const -> sf::Vector2f {
+	auto const input = analog(action);
+	auto const threshold = get_joystick_threshold();
+
+	auto const normalize = [](float value, float deadzone) {
+		auto const magnitude = std::abs(value);
+		if (magnitude <= deadzone) { return 0.f; }
+
+		auto const remapped = std::clamp((magnitude - deadzone) / (max_analog_input_v - deadzone), 0.f, 1.f);
+		return std::copysign(remapped, value);
+	};
+
+	return {normalize(input.x, threshold.x), normalize(input.y, threshold.y)};
+}
 
 auto InputSystem::get_i_joystick_throttle(bool exclusive) const -> sf::Vector2i {
 	if (last_device_used() != InputDevice::gamepad) { return {}; }
-	auto ret = sf::Vector2i{static_cast<int>(std::ceil(m_joystick_throttle.x)), static_cast<int>(std::ceil(m_joystick_throttle.y))};
+
+	auto const throttle = get_joystick_throttle(AnalogAction::move);
+
+	auto x = (throttle.x > 0.f) - (throttle.x < 0.f);
+	auto y = (throttle.y > 0.f) - (throttle.y < 0.f);
+
 	if (exclusive) {
-		if (abs(m_joystick_throttle.x) > abs(m_joystick_throttle.y)) { ret.y = 0.f; }
-		if (abs(m_joystick_throttle.x) <= abs(m_joystick_throttle.y)) { ret.x = 0.f; }
+		if (std::abs(throttle.x) > std::abs(throttle.y)) {
+			y = 0;
+		} else {
+			x = 0;
+		}
 	}
-	return ret;
+
+	return {x, y};
 }
 
-void InputSystem::set_joystick_throttle(sf::Vector2f throttle) {
-	// constrict throttle based on stick sensitivity
-	m_joystick_throttle.x = std::clamp(throttle.x / 100.f, -1.f, 1.f);
-	m_joystick_throttle.y = std::clamp(throttle.y / 100.f, -1.f, 1.f);
-	if (std::abs(m_joystick_throttle.x) < m_stick_sensitivity) { m_joystick_throttle.x = 0.f; }
-	if (std::abs(m_joystick_throttle.y) < m_stick_sensitivity) { m_joystick_throttle.y = 0.f; }
+void InputSystem::set_joystick_sensitivity(sf::Vector2f sensitivity) {
+	m_joystick_sensitivity = sf::Vector2f{std::clamp(sensitivity.x, min_joystick_throttle_v, max_joystick_throttle_v), std::clamp(sensitivity.y, min_joystick_throttle_v, max_joystick_throttle_v)};
 }
+
+void InputSystem::set_joystick_sensitivity(float sensitivity) { set_joystick_sensitivity({sensitivity, sensitivity}); }
+
+void InputSystem::adjust_joystick_sensitivity(sf::Vector2f amount) { set_joystick_sensitivity(m_joystick_sensitivity + amount); }
+
+void InputSystem::adjust_joystick_sensitivity(float amount) { adjust_joystick_sensitivity({amount, amount}); }
 
 void InputSystem::handle_gamepad_connection(SteamInputDeviceConnected_t* data) {
 	NANI_LOG_INFO(m_logger, "Connected controller with handle [{}]", data->m_ulConnectedDeviceHandle);

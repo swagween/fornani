@@ -43,4 +43,5 @@ Spewer.cpp
         Sentinel.cpp
         Spitefly.cpp
         Summoner.cpp
+        Wraith.cpp
 )

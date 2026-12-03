@@ -2,6 +2,7 @@
 	"auto_sprint": true,
 	"keyboard": true,
 	"gamepad": true,
+	"joystick_sensitivity": [0.6, 0.6],
 	"master_volume": 1.0,
 	"music_volume": 0.5,
 	"ambience_volume": 0.5,

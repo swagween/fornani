@@ -158,11 +158,13 @@ void Game::run(capo::IEngine& audio_engine, bool demo, int room_id, std::filesys
 				if (key_pressed->scancode == sf::Keyboard::Scancode::Escape) { m_game_menu = {}; }
 			}
 
-			if (auto const* joystick_moved = event->getIf<sf::Event::JoystickMoved>()) {
+			// removed SFML input detection
+			/*if (auto const* joystick_moved = event->getIf<sf::Event::JoystickMoved>()) {
 				auto jx = sf::Joystick::getAxisPosition(joystick_moved->joystickId, sf::Joystick::Axis::X);
 				auto jy = sf::Joystick::getAxisPosition(joystick_moved->joystickId, sf::Joystick::Axis::Y);
 				services.input_system.set_joystick_throttle(sf::Vector2f{jx, jy});
-			}
+			}*/
+
 			if (window.hasFocus()) { services.input_system.handle_event(*event); }
 			ImGui::SFML::ProcessEvent(services.window->get(), *event);
 		}
@@ -495,6 +497,10 @@ void Game::playtester_portal(sf::RenderWindow& window) {
 					ImGui::Text("Left............: %s", services.input_system.menu_move(input::MoveDirection::left, input::DigitalActionQueryType::repeat) ? "pulse" : "");
 					ImGui::Text("Right...........: %s", services.input_system.menu_move(input::MoveDirection::right, input::DigitalActionQueryType::repeat) ? "pulse" : "");
 					ImGui::SeparatorText("Gamepad and Joystick");
+					ImGui::Text("Joystick Raw Input (LEFT): %.3f", services.input_system.analog_axis_value(services.input_system.analog(input::AnalogAction::move), input::MoveDirection::left));
+					ImGui::Text("Joystick Raw Input (RIGHT): %.3f", services.input_system.analog_axis_value(services.input_system.analog(input::AnalogAction::move), input::MoveDirection::right));
+					ImGui::Text("Joystick Sensitivity: [%.2f, %.2f]", services.input_system.get_joystick_sensitivity().x, services.input_system.get_joystick_sensitivity().y);
+					ImGui::Text("Joystick Thresholds: [%.2f, %.2f]", services.input_system.get_joystick_threshold().x, services.input_system.get_joystick_threshold().y);
 					ImGui::Text("Move Input: %.3f", services.input_system.analog(input::AnalogAction::move).x);
 					ImGui::Text("Pan Input: %.3f", services.input_system.analog(input::AnalogAction::pan).y);
 					ImGui::Text("Menu Pan Input: %.3f", services.input_system.analog(input::AnalogAction::map_pan).y);
@@ -508,6 +514,10 @@ void Game::playtester_portal(sf::RenderWindow& window) {
 					case input::ActionSet::Platformer: ImGui::Text("Platformer"); break;
 					case input::ActionSet::Menu: ImGui::Text("Menu"); break;
 					}
+					ImGui::SeparatorText("Joystick Sensitivity");
+					auto sensitivity = services.input_system.get_joystick_sensitivity();
+					if (ImGui::SliderFloat("Sensitivity X", &sensitivity.x, 0.f, 1.f, "%.2f")) { services.input_system.set_joystick_sensitivity(sensitivity); }
+					if (ImGui::SliderFloat("Sensitivity Y", &sensitivity.y, 0.f, 1.f, "%.2f")) { services.input_system.set_joystick_sensitivity(sensitivity); }
 					ImGui::SeparatorText("Mouse");
 					ImGui::Text("Left Mouse Button: %s", services.input_system.left_clicked() ? "clicked" : "");
 					ImGui::Text("Mouse Active: %s", services.input_system.is_mouse_active() ? "Yes" : "No");
@@ -702,7 +712,7 @@ void Game::playtester_portal(sf::RenderWindow& window) {
 								if (ImGui::Button("Hurt and Stun")) { player->hurt_and_stun(); }
 								if (ImGui::Button("Knock Over")) { player->knock_over(); }
 								ImGui::Separator();
-								ImGui::Text("Ability");
+								ImGui::SeparatorText("Ability");
 								ImGui::Text("Current: ");
 								auto ability_type = player->controller.get_ability_type();
 								if (ability_type) {
@@ -718,6 +728,9 @@ void Game::playtester_portal(sf::RenderWindow& window) {
 									case player::AbilityType::dash_kick: ImGui::Text("dash_kick"); break;
 									}
 								}
+								ImGui::Separator();
+								ImGui::Text("Dash Usage: %i", player->get_ability_usage().dash.get_count());
+								ImGui::Text("DoubleJump Usage: %i", player->get_ability_usage().doublejump.get_count());
 								ImGui::Separator();
 								ImGui::Text("Trial Mode? %s", player->has_flag_set(player::PlayerFlags::trial) ? "Yes" : "No");
 								ImGui::Text("Cutscene? %s", player->has_flag_set(player::PlayerFlags::cutscene) ? "Yes" : "No");

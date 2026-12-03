@@ -287,6 +287,7 @@ class Player final : public Mobile, public Flaggable<PlayerFlags> {
 	[[nodiscard]] auto get_hurt_effect() const -> HurtEffect const& { return m_hurt_effect; }
 	[[nodiscard]] auto get_chill() const -> float { return counters.chill.get(); }
 	[[nodiscard]] auto has_magnet() const -> bool;
+	[[nodiscard]] auto get_ability_usage() const -> AbilityUsage const& { return m_ability_usage; }
 
 	void set_desired_direction(SimpleDirection to) { directions.desired = Direction{to}; }
 

@@ -2685,5 +2685,55 @@
       "rare_drops": false,
       "no_death_flare": true
     }
+  },
+  "wraith": {
+    "metadata": {
+      "name": "Wraith",
+      "id": 54,
+      "variant": "guardian"
+    },
+    "physical": {
+      "dimensions": [20, 20],
+      "sprite_dimensions": [40, 40],
+      "offset": [0, -3],
+      "num_colliders": 1,
+      "num_hurtboxes": 1,
+      "alert_range": [800.0, 800.0],
+      "hostile_range": [500.0, 500.0],
+      "friction": 0.99,
+      "gravity": 20.0
+    },
+    "visual": {
+      "effect_type": 0,
+      "effect_size": 1,
+      "hit_effect": "frost_spray"
+    },
+    "audio": {
+      "hit": -1,
+      "hurt_sounds": ["wraith_hurt"],
+      "death_sounds": ["hit_squeak"]
+    },
+    "attributes": {
+      "base_hp": 40,
+      "base_damage": 1.0,
+      "speed": 2.5,
+      "loot_multiplier": 2.0,
+      "drop_range": [3, 4],
+      "rare_drop_id": 0,
+      "respawn_distance": 8,
+      "permadeath": false,
+      "size": 1,
+      "team": 2
+    },
+    "general": {
+      "mobile": true,
+      "gravity": false,
+      "map_collision": false,
+      "player_collision": false,
+      "foreground": true,
+      "rare_drops": false,
+      "no_death_flare": false,
+      "no_carnage": true
+    }
   }
 }

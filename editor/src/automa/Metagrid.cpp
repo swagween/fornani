@@ -17,6 +17,7 @@ Metagrid::Metagrid(fornani::automa::ServiceProvider& svc, EditorContext& ctx)
 	p_colors.backdrop = m_background_color;
 	p_wallpaper.setSize(p_services->window->f_screen_dimensions());
 	for (auto& map : svc.data.map_jsons) { m_rooms.push_back(Room(svc, map)); }
+	p_camera = ctx.camera;
 
 	return;
 
@@ -104,6 +105,7 @@ EditorStateType Metagrid::run(char** argv) {
 	p_services->window->get().display();
 
 	EditorState::run(argv);
+	if (p_target_state != EditorStateType::metagrid) { p_context->camera = p_camera; }
 	return p_target_state;
 }
 

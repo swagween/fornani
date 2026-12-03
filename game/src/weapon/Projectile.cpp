@@ -206,7 +206,7 @@ void Projectile::handle_collision(automa::ServiceProvider& svc, world::Map& map)
 	}
 	if (sticky()) {
 		physical.collider.handle_map_collision(map);
-		if (physical.collider.collided() && !is_stuck()) {
+		if ((physical.collider.collided() || physical.collider.is_touching()) && !is_stuck()) {
 			svc.soundboard.play_sound(audio.hit_tag, physical.collider.get_global_center());
 			variables.state.set(ProjectileState::stuck);
 		}

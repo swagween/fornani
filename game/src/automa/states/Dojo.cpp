@@ -149,6 +149,7 @@ void Dojo::tick_update(ServiceProvider& svc, capo::IEngine& engine) {
 	GameplayState::tick_update(svc, engine);
 	if (has_flag_set(GameplayStateFlags::early_tick_return)) { return; }
 
+	if (!p_context.console && player->has_flag_set(player::PlayerFlags::console_open)) { player->controller.stall_input(8); }
 	player->set_flag(player::PlayerFlags::console_open, p_context.console.has_value());
 	if (p_context.console) {
 		p_flags.set(GameplayFlags::console_running);

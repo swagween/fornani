@@ -69,7 +69,8 @@ enum class GeneralFlags : std::uint8_t {
 	boss,
 	kick_immune,
 	tick_slowdown,
-	no_death_flare
+	no_death_flare,
+	no_carnage
 };
 
 enum class StateFlags : std::uint8_t {

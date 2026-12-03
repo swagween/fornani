@@ -141,7 +141,6 @@ class InputSystem final : public Flaggable<InputSystemFlags> {
 	[[nodiscard]] auto is_any_direction_held(AnalogAction action) const -> bool;
 
 	// --- Settings ---
-	void set_joystick_sensitivity(float to) { m_stick_sensitivity = std::clamp(to, 0.f, 1.f); }
 	[[nodiscard]] auto last_device_used() const -> InputDevice { return m_last_device_used; }
 	[[nodiscard]] auto is_gamepad_connected() const -> bool { return m_controller_handle != 0; }
 	[[nodiscard]] auto is_gamepad_input_enabled() const -> bool { return m_settings.test(InputSystemSettings::gamepad_input_enabled); }
@@ -150,7 +149,12 @@ class InputSystem final : public Flaggable<InputSystemFlags> {
 	// --- Joystick queries ---
 	[[nodiscard]] auto get_joystick_throttle(AnalogAction action = AnalogAction::move) const -> sf::Vector2f;
 	[[nodiscard]] auto get_i_joystick_throttle(bool exclusive) const -> sf::Vector2i;
-	void set_joystick_throttle(sf::Vector2f throttle);
+	[[nodiscard]] auto get_joystick_sensitivity() const -> sf::Vector2f { return m_joystick_sensitivity; }
+	[[nodiscard]] auto get_joystick_threshold() const -> sf::Vector2f { return sf::Vector2f{1.f, 1.f} - m_joystick_sensitivity; }
+	void set_joystick_sensitivity(sf::Vector2f sensitivity);
+	void set_joystick_sensitivity(float sensitivity);
+	void adjust_joystick_sensitivity(sf::Vector2f amount);
+	void adjust_joystick_sensitivity(float amount);
 
 	// --- Keyboard queries ---
 	[[nodiscard]] auto was_keyboard_input_detected() const -> bool { return has_flag_set(InputSystemFlags::keyboard_input_detected); }
@@ -235,8 +239,8 @@ class InputSystem final : public Flaggable<InputSystemFlags> {
 	bool m_steam_overlay_open{};
 
 	// --- Joystick Input ---
-	sf::Vector2f m_joystick_throttle{};
-	float m_stick_sensitivity;
+	sf::Vector2f m_joystick_sensitivity{};
+	float m_vertical_sensitivity_multiplier;
 
 	// --- Mouse Inout ---
 	MouseInput m_mouse{};

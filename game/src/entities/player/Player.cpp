@@ -1671,7 +1671,6 @@ bool Player::can_jump() const {
 	if (controller.is_wallsliding()) { return false; }
 	if (m_animation_machine.is_state(AnimState::sleep)) { return false; }
 	if (m_animation_machine.is_state(AnimState::unconscious)) { return false; }
-	if (!grounded() && !on_water_surface()) { return false; }
 	return true;
 }
 

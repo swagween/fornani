@@ -27,7 +27,19 @@
       "set to standard defaults"
     ],
     "controls_menu": ["< menu >", "left", "right", "up", "down", "select", "back", "tab_left", "tab_right", "close", "gamepad settings", "set to WASD defaults", "set to standard defaults"],
-    "settings": ["auto-sprint: ", "tutorial: ", "gamepad input: ", "master volume: ", "music volume: ", "ambience volume: ", "sfx volume: ", "fullscreen: ", "military time: ", "language: "],
+    "settings": [
+      "auto-sprint: ",
+      "tutorial: ",
+      "master volume: ",
+      "music volume: ",
+      "ambience volume: ",
+      "sfx volume: ",
+      "fullscreen: ",
+      "military time: ",
+      "language: ",
+      "gamepad input: ",
+      "joystick sensitivity: "
+    ],
     "credits": ["creator", "dev", "lib", "design", "visuals", "sound", "playtesters", "thanks"],
     "themes": ["classic", "night"]
   },

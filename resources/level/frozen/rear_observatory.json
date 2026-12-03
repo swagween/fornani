@@ -240,7 +240,6 @@
     "properties": {
       "day_night_shift": false,
       "environmental_randomness": false,
-      "hidden": null,
       "interior": true,
       "lighting": true,
       "timer": false,
@@ -256,7 +255,7 @@
       "chance": 1,
       "type": "snow"
     },
-    "zone_id": 1
+    "zone_id": 4
   },
   "tile": {
     "animated": [

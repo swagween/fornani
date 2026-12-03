@@ -92,6 +92,7 @@ Enemy::Enemy(automa::ServiceProvider& svc, world::Map& map, std::string_view lab
 	if (in_general["no_tick"].as_bool()) { flags.general.set(GeneralFlags::no_tick); }
 	if (in_general["kick_immune"].as_bool()) { flags.general.set(GeneralFlags::kick_immune); }
 	if (in_general["no_death_flare"].as_bool()) { flags.general.set(GeneralFlags::no_death_flare); }
+	if (in_general["no_carnage"].as_bool()) { flags.general.set(GeneralFlags::no_carnage); }
 	if (!flags.general.test(GeneralFlags::gravity)) { get_collider().stats.GRAV = 0.f; }
 	if (!flags.general.test(GeneralFlags::uncrushable)) { get_collider().collision_depths = util::CollisionDepth(); }
 
@@ -460,8 +461,10 @@ void Enemy::kill(automa::ServiceProvider& svc, world::Map& map, sf::Vector2f dir
 		auto random_vector = random::vector_float(-0.5f, 0.5f);
 		map.effects.push_back(entity::Effect(svc, "large_explosion", get_collider().get_center(), direction * 0.7f + random_vector, visual.effect_type));
 	}
-	auto tag = attributes.size == EnemySize::tiny ? "small_carnage" : attributes.size == EnemySize::giant ? "large_carnage" : "carnage";
-	map.spawn_emitter(svc, tag, get_collider().get_center(), Direction{});
+	if (!flags.general.test(GeneralFlags::no_carnage)) {
+		auto tag = attributes.size == EnemySize::tiny ? "small_carnage" : attributes.size == EnemySize::giant ? "large_carnage" : "carnage";
+		map.spawn_emitter(svc, tag, get_collider().get_center(), Direction{});
+	}
 	if (!flags.general.test(GeneralFlags::no_death_flare)) {
 		auto const avel = get_collider().physics.actual_velocity();
 		auto const clamped_vel = sf::Vector2f{std::clamp(avel.x * 0.5f, -1.f, 1.f), std::clamp(avel.y * 0.5f, -1.f, 1.f)};

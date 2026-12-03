@@ -43,4 +43,5 @@ nani_add_headers(
         Spewer.hpp
         Spitefly.hpp
         Summoner.hpp
+        Wraith.hpp
 )

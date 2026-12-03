@@ -11,7 +11,8 @@ Jump::Jump(automa::ServiceProvider& svc, world::Map& map, shape::Collider& colli
 	m_type = AbilityType::jump;
 	m_state = AnimState::rise;
 	m_duration.start(256);
-	m_request.start();
+	auto const request_time = svc.input_system.is_gamepad() ? 30 : 24;
+	m_request.set_and_start(request_time);
 }
 
 void Jump::update(shape::Collider& collider, PlayerController& controller) {

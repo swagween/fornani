@@ -157,6 +157,7 @@ void PlayerController::update(automa::ServiceProvider& svc, world::Map& map, Pla
 		}
 		cooldowns.walljump_request.start();
 		if (can_walljump) {
+			player.m_ability_usage = {};
 			m_ability = std::make_unique<Walljump>(svc, map, player.get_collider(), jump_direction, perfect);
 		} else if (can_corner_flip) {
 			m_ability = std::make_unique<CornerFlip>(svc, map, player.get_collider(), jump_direction);
@@ -168,6 +169,7 @@ void PlayerController::update(automa::ServiceProvider& svc, world::Map& map, Pla
 	}
 	if (cooldowns.walljump_request.running() && !m_ability.has_value() && !post_walljump.running()) {
 		if (can_walljump) {
+			player.m_ability_usage = {};
 			m_ability = std::make_unique<Walljump>(svc, map, player.get_collider(), jump_direction, perfect);
 		} else if (can_corner_flip) {
 			m_ability = std::make_unique<CornerFlip>(svc, map, player.get_collider(), jump_direction);
@@ -307,7 +309,7 @@ void PlayerController::unrestrict() {
 	hard_state.reset(HardState::no_move);
 }
 
-void PlayerController::stall_input() { cooldowns.input_stall.start(); }
+void PlayerController::stall_input(int const time) { cooldowns.input_stall.set_and_start(time); }
 
 void PlayerController::uninspect() { key_map[ControllerInput::inspect] = 0.f; }
 

@@ -834,6 +834,36 @@
       }
     ]
   },
+  "bridge_arrival0": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Land in sight as of 6:03AM this morning. There has since come a blinding white cloud cover and a terrible blizzard. We expect to make landfall by 3:00PM. This landing will surely put my aviation skills to the test...\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "bridge_arrival385022344232985": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Land in sight as of 6:03AM this morning. There has since come a blinding white cloud cover and a terrible blizzard. We expect to make landfall by 3:00PM. This landing will surely put my aviation skills to the test...\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
   "bridge_desk385022345216024": {
     "series": [
       {
@@ -879,6 +909,21 @@
       }
     ]
   },
+  "bridge_status0": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"We are picking up radar signals from Pixiote. There is a very deep and consistent frequency coming through, like profound breaths from some monstrous creature... I pray it's some interference from the planet's sonosphere, or some other benign phenomenon yet unknown.\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
   "bridge_status385022344626199": {
     "series": [
       {
@@ -888,6 +933,21 @@
           [
             {
               "message": "** FLT DATA - WX ALERT CRITICAL **"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "bridge_status385022345281561": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"We are picking up radar signals from Pixiote. There is a very deep and consistent frequency coming through, like profound breaths from some monstrous creature... I pray it's some interference from the planet's sonosphere, or some other benign phenomenon yet unknown.\""
             }
           ]
         ]
@@ -1132,6 +1192,96 @@
           [
             {
               "message": "It's displaying a running timer..."
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cq_carise0": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Carise is in high spirits despite her illness. She leaps from her bed at the mention of playing pretend with Caroline!\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cq_carise385022344495114": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Carise is in high spirits despite her illness. She leaps from her bed at the mention of playing pretend with Caroline!\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cq_jon0": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"I have been mulling over what we might call our new residence. 'Pecketville' seems a bit too on-the-nose for me. Perhaps 'Caroline-Town'...?\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cq_jon385022343774213": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"I have been mulling over what we might call our new residence. 'Pecketville' seems a bit too on-the-nose for me. Perhaps 'Caroline-Town'...?\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cq_maryann0": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Mary Ann has not been shy about voicing her doubts. It is a great risk to venture into unknown territory and start anew.\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cq_maryann385022343970821": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"Mary Ann has not been shy about voicing her doubts. It is a great risk to venture into unknown territory and start anew.\""
             }
           ]
         ]

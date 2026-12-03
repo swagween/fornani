@@ -380,6 +380,12 @@
     },
     {
       "folder": "frozen",
+      "label": "dock.json",
+      "region": "frozen",
+      "room_id": 1929
+    },
+    {
+      "folder": "frozen",
       "label": "engine.json",
       "region": "frozen",
       "room_id": 1908
@@ -461,6 +467,12 @@
       "label": "study.json",
       "region": "frozen",
       "room_id": 1927
+    },
+    {
+      "folder": "frozen",
+      "label": "tundra.json",
+      "region": "frozen",
+      "room_id": 1930
     },
     {
       "folder": "frozen",

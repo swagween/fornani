@@ -76,6 +76,7 @@ void CircleCollider::handle_collision(shape::Shape const& shape, bool soft) {
 	auto leeway = soft && !circle_above ? 0.f : 1.5f;
 	auto nudge = soft && !circle_above ? 1.f : 0.f;
 	auto vertical = abs(mtv.y) > abs(mtv.x);
+	if (is_very_near(shape)) { m_flags.set(CircleColliderFlags::touching); }
 	if (shape.non_square()) {
 		auto const cmtv = shape.circle_SAT_MTV(sensor.bounds);
 		physics.position += cmtv;

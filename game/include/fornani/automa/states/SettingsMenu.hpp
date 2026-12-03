@@ -8,19 +8,19 @@
 
 namespace fornani::automa {
 
-enum class SettingsToggles : std::uint8_t { autosprint, tutorial, gamepad, master, music, ambience, sfx, fullscreen, military_time, language };
+enum class SettingsToggles : std::uint8_t { autosprint, tutorial, master, music, ambience, sfx, fullscreen, military_time, language, gamepad, joystick_sensitivity };
 enum class SettingsMenuMode : std::uint8_t { ready, adjust };
 
-struct VolumeSetting {
+struct RangedSetting {
 	sf::Text label;
 	gui::Slider slider;
 };
 
 struct VolumeSettings {
-	VolumeSetting master;
-	VolumeSetting music;
-	VolumeSetting ambience;
-	VolumeSetting sfx;
+	RangedSetting master;
+	RangedSetting music;
+	RangedSetting ambience;
+	RangedSetting sfx;
 };
 
 class SettingsMenu final : public MenuState {
@@ -58,6 +58,7 @@ class SettingsMenu final : public MenuState {
 	} toggleables;
 
 	VolumeSettings volume_settings;
+	RangedSetting joystick_sensitivity;
 
 	util::Cooldown m_adjustment;
 };

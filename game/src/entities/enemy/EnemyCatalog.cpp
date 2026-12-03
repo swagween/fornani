@@ -53,6 +53,7 @@
 #include <fornani/entities/enemy/catalog/Tank.hpp>
 #include <fornani/entities/enemy/catalog/Thief.hpp>
 #include <fornani/entities/enemy/catalog/Thug.hpp>
+#include <fornani/entities/enemy/catalog/Wraith.hpp>
 
 namespace fornani::enemy {
 
@@ -110,6 +111,7 @@ EnemyCatalog::EnemyCatalog(automa::ServiceProvider& svc) {
 	EnemyRegistry::register_factory(51, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<DogfightHulmet>(svc, map); });
 	EnemyRegistry::register_factory(52, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<DogfightNimbus>(svc, map); });
 	EnemyRegistry::register_factory(53, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<DustBunny>(svc, map, p.variant); });
+	EnemyRegistry::register_factory(54, [](auto& svc, auto& map, auto&, EnemyParameters const& p) { return std::make_unique<Wraith>(svc, map, p.variant); });
 }
 
 void EnemyCatalog::update() {

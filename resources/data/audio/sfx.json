@@ -432,6 +432,12 @@
     "pitch_offset": 0.2
   },
   {
+    "label": "wraith_hurt",
+    "bus": "gameplay",
+    "volume": 1.0,
+    "pitch_offset": 0.2
+  },
+  {
     "label": "sludgelord_burp",
     "bus": "gameplay",
     "volume": 0.2,
@@ -463,7 +469,7 @@
     "volume": 0.4,
     "pitch_offset": 0.0,
     "min_distance": 64.0,
-    "max_distance": 2048.0,
+    "max_distance": 1024.0,
     "fade_in": 100,
     "fade_out": 100
   },

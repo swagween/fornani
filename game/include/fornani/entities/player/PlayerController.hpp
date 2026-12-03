@@ -42,7 +42,7 @@ class PlayerController final : public Flaggable<PlayerControllerFlags> {
 	void stop();
 	void restrict_movement();
 	void unrestrict();
-	void stall_input();
+	void stall_input(int const time = 200);
 	void uninspect();
 	void reset_vertical_movement();
 	void walljump();

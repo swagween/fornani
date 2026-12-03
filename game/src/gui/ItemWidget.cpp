@@ -19,7 +19,7 @@ ItemWidget::ItemWidget(automa::ServiceProvider& svc, ItemWidgetType type, std::s
 }
 
 void ItemWidget::update(automa::ServiceProvider& svc) {
-	if (m_sparkler) { m_sparkler->update(svc); }
+	if (m_sparkler && !m_startup.running()) { m_sparkler->update(svc); }
 	m_path.update();
 	m_startup.update();
 	m_sprites.sticker.setPosition(m_path.get_position());

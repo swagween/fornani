@@ -145,7 +145,7 @@
     "properties": {
       "day_night_shift": false,
       "environmental_randomness": false,
-      "hidden": null,
+      "hidden": false,
       "interior": true,
       "lighting": true,
       "timer": false,
@@ -158,7 +158,7 @@
     "special_drop_id": 0,
     "use_template": false,
     "weather": null,
-    "zone_id": 1
+    "zone_id": 4
   },
   "tile": {
     "animated": [

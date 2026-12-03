@@ -20,7 +20,7 @@ namespace fornani::shape {
 
 class Collider;
 
-enum class CircleColliderFlags : std::uint8_t { collided };
+enum class CircleColliderFlags : std::uint8_t { collided, touching };
 
 class CircleCollider : public ICollider {
   public:
@@ -37,6 +37,7 @@ class CircleCollider : public ICollider {
 	void set_position(sf::Vector2f pos) { physics.position = pos; }
 
 	[[nodiscard]] auto collided() const -> bool { return m_flags.test(CircleColliderFlags::collided); }
+	[[nodiscard]] auto is_touching() const -> bool { return m_flags.test(CircleColliderFlags::touching); }
 	[[nodiscard]] auto collides_with(Shape const& shape) const -> bool { return sensor.within_bounds(shape); }
 	[[nodiscard]] auto is_very_near(Shape const& shape) const -> bool { return sensor.is_very_near(shape); }
 	[[nodiscard]] auto is_very_near(CircleCollider const& collider) const -> bool { return sensor.is_very_near(collider); }

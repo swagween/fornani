@@ -308,6 +308,7 @@ void Console::handle_inputs(input::InputSystem& controller) {
 	// create response dialog
 	if (next && m_writer->is_responding() && !responded) {
 		if (auto codes = get_message_codes()) {
+			bool created_response = false;
 			for (auto& code : codes.value()) {
 				if (code.is_response()) {
 					// create a response dialog, feed it inputs, and await its closure before resuming m_writer
@@ -317,9 +318,12 @@ void Console::handle_inputs(input::InputSystem& controller) {
 					m_writer->wait();
 					m_services->soundboard.flags.console.set(audio::Console::next);
 					m_triggers.set(ConsoleTriggers::response_created);
-					return;
+					created_response = true;
+				} else {
+					process_code(code);
 				}
 			}
+			if (created_response) { return; }
 		}
 	}
 
