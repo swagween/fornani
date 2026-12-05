@@ -794,7 +794,7 @@ fsm::StateFunction PlayerAnimation::update_die() {
 		m_player->p_animatable.animation.linger_on_frame(1, !m_player->get_collider().grounded());
 		m_player->get_collider().collision_depths = {};
 		if (m_player->get_collider().grounded() && m_player->get_collider().on_ramp()) {
-			m_player->get_collider().downhill() ? m_player->p_animatable.animation.set_params(get_params("downhill_ramp_death")) : m_player->p_animatable.animation.set_params(get_params("uphill_ramp_death"));
+			// m_player->get_collider().downhill() ? m_player->p_animatable.animation.set_params(get_params("downhill_ramp_death")) : m_player->p_animatable.animation.set_params(get_params("uphill_ramp_death"));
 		}
 	}
 	m_player->controller.restrict_movement();

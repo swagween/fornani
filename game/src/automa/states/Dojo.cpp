@@ -152,6 +152,7 @@ void Dojo::tick_update(ServiceProvider& svc, capo::IEngine& engine) {
 	if (!p_context.console && player->has_flag_set(player::PlayerFlags::console_open)) { player->controller.stall_input(8); }
 	player->set_flag(player::PlayerFlags::console_open, p_context.console.has_value());
 	if (p_context.console) {
+		if (svc.input_system.get_active_action_set() == input::ActionSet::Platformer) { svc.input_system.set_action_set(input::ActionSet::Menu); }
 		p_flags.set(GameplayFlags::console_running);
 		if (p_context.console.value()->was_response_created() && !p_context.console.value()->has_nani_portrait()) {
 			player->wardrobe_widget.update(*player);

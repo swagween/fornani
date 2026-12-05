@@ -475,54 +475,7 @@ void Game::playtester_portal(sf::RenderWindow& window) {
 					ImGui::EndTabItem();
 				}
 				if (ImGui::BeginTabItem("Input")) {
-					static util::Cooldown left_triggered{128};
-					if (services.input_system.direction_triggered(input::AnalogAction::move, input::MoveDirection::left)) { left_triggered.start(); }
-					auto d = services.input_system.last_device_used();
-					ImGui::Text("Current Input Device: %s", d == input::InputDevice::gamepad ? "Gamepad" : d == input::InputDevice::keyboard ? "Keyboard" : "None");
-					ImGui::SeparatorText("Input Queries");
-					ImGui::Text("Jump............: %s", services.input_system.digital(input::DigitalAction::jump).held ? "held" : "");
-					ImGui::Text("Shoot...........: %s", services.input_system.digital(input::DigitalAction::shoot).held ? "held" : "");
-					ImGui::Text("Open Inventory..: %s", services.input_system.digital(input::DigitalAction::inventory).held ? "held" : "");
-					ImGui::Text("Close Inventory.: %s", services.input_system.digital(input::DigitalAction::menu_close).held ? "held" : "");
-					ImGui::Text("Slide...........: %s", services.input_system.digital(input::DigitalAction::slide).held ? "held" : "");
-					ImGui::Text("Left............: %s", services.input_system.direction_held(input::AnalogAction::move, input::MoveDirection::left) ? "held" : "");
-					ImGui::Text("Right...........: %s", services.input_system.direction_held(input::AnalogAction::move, input::MoveDirection::right) ? "held" : "");
-					ImGui::Text("Up..............: %s", services.input_system.direction_held(input::AnalogAction::move, input::MoveDirection::up) ? "held" : "");
-					ImGui::Text("Down............: %s", services.input_system.direction_held(input::AnalogAction::move, input::MoveDirection::down) ? "held" : "");
-					ImGui::Text("Left Triggered..: %i", left_triggered.get());
-					ImGui::Text("Movement cooldown.....: %i", player->controller.get_movement_cooldown());
-					ImGui::SeparatorText("Key Repeat");
-					ImGui::Text("Up..............: %s", services.input_system.menu_move(input::MoveDirection::up, input::DigitalActionQueryType::repeat) ? "pulse" : "");
-					ImGui::Text("Down............: %s", services.input_system.menu_move(input::MoveDirection::down, input::DigitalActionQueryType::repeat) ? "pulse" : "");
-					ImGui::Text("Left............: %s", services.input_system.menu_move(input::MoveDirection::left, input::DigitalActionQueryType::repeat) ? "pulse" : "");
-					ImGui::Text("Right...........: %s", services.input_system.menu_move(input::MoveDirection::right, input::DigitalActionQueryType::repeat) ? "pulse" : "");
-					ImGui::SeparatorText("Gamepad and Joystick");
-					ImGui::Text("Joystick Raw Input (LEFT): %.3f", services.input_system.analog_axis_value(services.input_system.analog(input::AnalogAction::move), input::MoveDirection::left));
-					ImGui::Text("Joystick Raw Input (RIGHT): %.3f", services.input_system.analog_axis_value(services.input_system.analog(input::AnalogAction::move), input::MoveDirection::right));
-					ImGui::Text("Joystick Sensitivity: [%.2f, %.2f]", services.input_system.get_joystick_sensitivity().x, services.input_system.get_joystick_sensitivity().y);
-					ImGui::Text("Joystick Thresholds: [%.2f, %.2f]", services.input_system.get_joystick_threshold().x, services.input_system.get_joystick_threshold().y);
-					ImGui::Text("Move Input: %.3f", services.input_system.analog(input::AnalogAction::move).x);
-					ImGui::Text("Pan Input: %.3f", services.input_system.analog(input::AnalogAction::pan).y);
-					ImGui::Text("Menu Pan Input: %.3f", services.input_system.analog(input::AnalogAction::map_pan).y);
-					ImGui::Text("Prev Menu Pan Input: %.3f", services.input_system.analog(input::AnalogAction::map_pan).prev_y);
-					ImGui::Text("Gamepad Status: %s", services.input_system.is_gamepad_connected() ? "Connected" : "Disconnected");
-					ImGui::Text("Controller Handle: %i", static_cast<std::uint64_t>(services.input_system.get_controller_handle()));
-					ImGui::Text("Current Action Set:");
-					ImGui::SameLine();
-					switch (services.input_system.get_active_action_set()) {
-					case input::ActionSet::END: ImGui::Text("<invalid>"); break;
-					case input::ActionSet::Platformer: ImGui::Text("Platformer"); break;
-					case input::ActionSet::Menu: ImGui::Text("Menu"); break;
-					}
-					ImGui::SeparatorText("Joystick Sensitivity");
-					auto sensitivity = services.input_system.get_joystick_sensitivity();
-					if (ImGui::SliderFloat("Sensitivity X", &sensitivity.x, 0.f, 1.f, "%.2f")) { services.input_system.set_joystick_sensitivity(sensitivity); }
-					if (ImGui::SliderFloat("Sensitivity Y", &sensitivity.y, 0.f, 1.f, "%.2f")) { services.input_system.set_joystick_sensitivity(sensitivity); }
-					ImGui::SeparatorText("Mouse");
-					ImGui::Text("Left Mouse Button: %s", services.input_system.left_clicked() ? "clicked" : "");
-					ImGui::Text("Mouse Active: %s", services.input_system.is_mouse_active() ? "Yes" : "No");
-
-					left_triggered.update();
+					services.input_system.debug();
 					ImGui::EndTabItem();
 				}
 				if (ImGui::BeginTabItem("RNG / Travel")) {

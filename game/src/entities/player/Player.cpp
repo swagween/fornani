@@ -560,6 +560,7 @@ void Player::render(automa::ServiceProvider& svc, sf::RenderWindow& win, sf::Vec
 	m_sprite_position += m_shake_offset;
 	if (p_animatable.get_frame() == 181) { m_sprite_position.y += 10.f; }
 	if (p_animatable.get_frame() == 182) { m_sprite_position.y += 4.f; }
+	if (p_animatable.get_frame() == 79) { m_sprite_position.y += 6.f; }
 	p_animatable.set_position(m_sprite_position - cam);
 	m_sprite_overlay.set_position(m_sprite_position - cam);
 	sprite_offset = default_sprite_offset_v;

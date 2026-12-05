@@ -282,7 +282,7 @@ bool MapGizmo::handle_inputs(input::InputSystem& controller, audio::Soundboard& 
 			if (!m_minimap->hit_zoom_limit()) { soundboard.repeat_sound("pioneer_buzz"); }
 		}
 		if (controller.is_gamepad() && controller.is_any_direction_held(input::AnalogAction::map_pan)) {
-			m_minimap->move(controller.get_joystick_throttle(input::AnalogAction::map_pan) * 2.f); // idk why I have to multiply this by 2
+			m_minimap->move(sf::Vector2f{controller.analog(input::AnalogAction::map_pan).x, controller.analog(input::AnalogAction::map_pan).y} * 2.f); // idk why I have to multiply this by 2
 			if (!m_minimap->hit_vert_pan_limit()) { soundboard.repeat_sound("pioneer_scan"); }
 		} else {
 			if (controller.menu_move(input::MoveDirection::up, input::DigitalActionQueryType::held)) {

@@ -192,6 +192,8 @@ class InputSystem final : public Flaggable<InputSystemFlags> {
 	/// @return Returns true if gamepad was just disconnected, otherwise returns false.
 	bool process_gamepad_disconnection();
 
+	void debug();
+
   private:
 	// --- General ---
 	void set_setting(InputSystemSettings setting, bool on = true) { on ? m_settings.set(setting) : m_settings.reset(setting); }
@@ -206,6 +208,7 @@ class InputSystem final : public Flaggable<InputSystemFlags> {
 	void update_steam_controllers();
 	void set_steam_action_set(InputActionSetHandle_t to_set);
 	void init_steam_action_sets();
+	void register_actions();
 	void setup_action_handles();
 	void set_primary_keyboard_binding(DigitalAction action, sf::Keyboard::Scancode key);
 	void set_secondary_keyboard_binding(DigitalAction action, sf::Keyboard::Scancode key);

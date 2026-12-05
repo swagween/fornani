@@ -76,6 +76,7 @@ InputSystem::InputSystem(ResourceFinder& finder, io::Loader& loader) : m_mouse_a
 	}
 	loader.add([&] { SteamInput()->EnableDeviceCallbacks(); }, "enable device callbacks");
 	loader.add([&] { init_steam_action_sets(); }, "init steam action sets");
+	loader.add([&] { register_actions(); }, "register action handles");
 	loader.add([&] { setup_action_handles(); }, "set up action handles");
 	loader.add([&] { load_keyboard_controls(finder); }, "load keyboard controls");
 	InputHandle_t handles[STEAM_INPUT_MAX_COUNT];
@@ -103,12 +104,10 @@ void InputSystem::load_keyboard_controls(ResourceFinder& finder) { // load keybo
 	}
 }
 
-void InputSystem::setup_action_handles() {
-#define XSTR(a) STR(a)
-#define STR(a) #a
-#define DEFINE_ACTION(action_name) m_digital_actions.insert({DigitalAction::action_name, {SteamInput()->GetDigitalActionHandle(XSTR(action_name)), sf::Keyboard::Scancode::Unknown, sf::Keyboard::Scancode::Unknown}});
+void InputSystem::register_actions() {
+	// Digital actions
+#define DEFINE_ACTION(action_name) m_digital_actions.try_emplace(DigitalAction::action_name, DigitalActionData{0, sf::Keyboard::Scancode::Unknown, sf::Keyboard::Scancode::Unknown});
 
-	// Platformer controls
 	DEFINE_ACTION(up);
 	DEFINE_ACTION(down);
 	DEFINE_ACTION(left);
@@ -124,11 +123,6 @@ void InputSystem::setup_action_handles() {
 	DEFINE_ACTION(tab_right);
 	DEFINE_ACTION(inventory);
 	DEFINE_ACTION(pause);
-
-	// Inventory controls
-	DEFINE_ACTION(inventory);
-
-	// Menu controls
 	DEFINE_ACTION(menu_left);
 	DEFINE_ACTION(menu_right);
 	DEFINE_ACTION(menu_up);
@@ -140,14 +134,52 @@ void InputSystem::setup_action_handles() {
 	DEFINE_ACTION(menu_confirm);
 	DEFINE_ACTION(menu_close);
 
+#undef DEFINE_ACTION
+
 	// Analog actions
-	m_analog_actions.insert({AnalogAction::move, {SteamInput()->GetAnalogActionHandle("move")}});
-	m_analog_actions.insert({AnalogAction::pan, {SteamInput()->GetAnalogActionHandle("pan")}});
-	m_analog_actions.insert({AnalogAction::map_pan, {SteamInput()->GetAnalogActionHandle("map_pan")}});
+	m_analog_actions.try_emplace(AnalogAction::move, AnalogActionData{});
+	m_analog_actions.try_emplace(AnalogAction::pan, AnalogActionData{});
+	m_analog_actions.try_emplace(AnalogAction::map_pan, AnalogActionData{});
+}
+
+void InputSystem::setup_action_handles() {
+#define XSTR(a) STR(a)
+#define STR(a) #a
+#define DEFINE_ACTION(action_name) m_digital_actions.at(DigitalAction::action_name).steam_handle = SteamInput()->GetDigitalActionHandle(XSTR(action_name));
+
+	DEFINE_ACTION(up);
+	DEFINE_ACTION(down);
+	DEFINE_ACTION(left);
+	DEFINE_ACTION(right);
+	DEFINE_ACTION(jump);
+	DEFINE_ACTION(shoot);
+	DEFINE_ACTION(sprint);
+	DEFINE_ACTION(crouch);
+	DEFINE_ACTION(slide);
+	DEFINE_ACTION(dash);
+	DEFINE_ACTION(inspect);
+	DEFINE_ACTION(tab_left);
+	DEFINE_ACTION(tab_right);
+	DEFINE_ACTION(inventory);
+	DEFINE_ACTION(pause);
+	DEFINE_ACTION(menu_left);
+	DEFINE_ACTION(menu_right);
+	DEFINE_ACTION(menu_up);
+	DEFINE_ACTION(menu_down);
+	DEFINE_ACTION(menu_select);
+	DEFINE_ACTION(menu_tab_left);
+	DEFINE_ACTION(menu_tab_right);
+	DEFINE_ACTION(menu_back);
+	DEFINE_ACTION(menu_confirm);
+	DEFINE_ACTION(menu_close);
 
 #undef DEFINE_ACTION
 #undef STR
 #undef XSTR
+
+	m_analog_actions.at(AnalogAction::move).steam_handle = SteamInput()->GetAnalogActionHandle("move");
+	m_analog_actions.at(AnalogAction::pan).steam_handle = SteamInput()->GetAnalogActionHandle("pan");
+	m_analog_actions.at(AnalogAction::map_pan).steam_handle = SteamInput()->GetAnalogActionHandle("map_pan");
 }
 
 void InputSystem::handle_event(std::optional<sf::Event> const event) {
@@ -370,49 +402,40 @@ void InputSystem::resolve_input() {
 }
 
 void InputSystem::update_steam_controllers() {
-	// No SteamInput → no controller
 	if (!SteamInput()) {
 		m_controller_handle = 0;
 		return;
 	}
-	if (SteamInput()->GetInputTypeForHandle(m_controller_handle) == k_ESteamInputType_Unknown) {
-		m_controller_handle = 0;
-		return;
-	}
 
-	static InputHandle_t active_controller = 0;
+	InputHandle_t controllers[STEAM_INPUT_MAX_COUNT]{};
+	auto const count = SteamInput()->GetConnectedControllers(controllers);
 
-	InputHandle_t controllers[STEAM_INPUT_MAX_COUNT];
-	int count = SteamInput()->GetConnectedControllers(controllers);
-
-	if (count > 0) {
-		if (active_controller != controllers[0]) {
-			active_controller = controllers[0];
-			NANI_LOG_INFO(m_logger, "Activated Controller {}.", active_controller);
-			// IMPORTANT: re-activate action set
-			SteamInput()->ActivateActionSet(active_controller, m_steam_action_sets[static_cast<size_t>(ActionSet::Platformer)]);
-		}
-	}
-
-	// No controllers connected
 	if (count == 0) {
 		m_controller_handle = 0;
 		return;
 	}
 
-	// Treat the rest as controllers.
+	auto const new_controller = controllers[0];
 
-	// Otherwise, pick the first connected controller
-	m_controller_handle = controllers[0];
-	auto set = SteamInput()->GetCurrentActionSet(m_controller_handle);
-	if (set == m_steam_action_sets[static_cast<size_t>(ActionSet::Platformer)] && m_active_action_set == ActionSet::Menu) { set_steam_action_set(m_steam_action_sets[static_cast<size_t>(ActionSet::Menu)]); }
-	if (set == m_steam_action_sets[static_cast<size_t>(ActionSet::Menu)] && m_active_action_set == ActionSet::Platformer) { set_steam_action_set(m_steam_action_sets[static_cast<size_t>(ActionSet::Platformer)]); }
+	if (m_controller_handle != new_controller) {
+		m_controller_handle = new_controller;
+
+		NANI_LOG_INFO(m_logger, "Activated Controller {}.", m_controller_handle);
+	}
+
+	auto const desired_set = m_steam_action_sets[static_cast<size_t>(m_active_action_set)];
+
+	auto const current_set = SteamInput()->GetCurrentActionSet(m_controller_handle);
+
+	if (current_set != desired_set) { SteamInput()->ActivateActionSet(m_controller_handle, desired_set); }
 }
 
 void InputSystem::set_action_set(ActionSet new_set) {
 	if (m_active_action_set == new_set) { return; }
+
 	m_active_action_set = new_set;
 	set_flag(InputSystemFlags::changed_action_sets);
+
 	update_steam_controllers();
 }
 
@@ -557,7 +580,7 @@ void InputSystem::adjust_joystick_sensitivity(float amount) { adjust_joystick_se
 void InputSystem::handle_gamepad_connection(SteamInputDeviceConnected_t* data) {
 	NANI_LOG_INFO(m_logger, "Connected controller with handle [{}]", data->m_ulConnectedDeviceHandle);
 	m_controller_handle = data->m_ulConnectedDeviceHandle;
-	m_last_device_used = InputDevice::gamepad; // Quickly switch to gamepad input
+	m_last_device_used = InputDevice::gamepad;
 	setup_action_handles();
 	update_steam_controllers();
 }
@@ -566,7 +589,8 @@ void InputSystem::handle_gamepad_disconnection(SteamInputDeviceDisconnected_t* d
 	NANI_LOG_INFO(m_logger, "Disconnected controller with handle [{}] ", data->m_ulDisconnectedDeviceHandle);
 	if (is_gamepad_connected()) { set_flag(InputSystemFlags::gamepad_disconnected); }
 	m_controller_handle = 0;
-	m_last_device_used = InputDevice::keyboard; // Quickly switch to keyboard input
+	m_last_device_used = InputDevice::keyboard;
+	setup_action_handles();
 }
 
 auto InputSystem::has_mouse_moved() const -> bool { return (m_mouse.position - m_mouse.previous_position).length() > constants::tiny_value; }
@@ -587,6 +611,121 @@ bool InputSystem::process_gamepad_disconnection() {
 	auto ret = has_flag_set(InputSystemFlags::gamepad_disconnected);
 	set_flag(InputSystemFlags::gamepad_disconnected, false);
 	return ret;
+}
+
+void InputSystem::debug() {
+	auto const controller = m_controller_handle;
+	auto const connected = controller != 0;
+
+	// -----------------------------
+	// Controller status
+	// -----------------------------
+	ImGui::SeparatorText("Controller");
+
+	ImGui::TextColored(connected ? ImVec4(0.3f, 1.f, 0.4f, 1.f) : ImVec4(1.f, 0.3f, 0.3f, 1.f), "%s", connected ? "CONNECTED" : "DISCONNECTED");
+
+	ImGui::SameLine();
+	ImGui::Text("Handle: %llu", static_cast<unsigned long long>(controller));
+
+	ImGui::Text("Last device: %s", m_last_device_used == InputDevice::gamepad ? "Gamepad" : "Keyboard");
+
+	if (connected) {
+		switch (get_active_action_set()) {
+		case input::ActionSet::END: ImGui::Text("<invalid>"); break;
+		case input::ActionSet::Platformer: ImGui::Text("Platformer"); break;
+		case input::ActionSet::Menu: ImGui::Text("Menu"); break;
+		}
+	}
+
+	ImGui::SeparatorText("Digital Actions");
+
+	// -----------------------------
+	// Digital actions
+	// -----------------------------
+	if (ImGui::BeginTable("DigitalActions", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable)) {
+
+		ImGui::TableSetupColumn("Action");
+		ImGui::TableSetupColumn("Keyboard");
+		ImGui::TableSetupColumn("Gamepad");
+		ImGui::TableSetupColumn("Active");
+		ImGui::TableSetupColumn("Handle");
+		ImGui::TableHeadersRow();
+
+		for (int i = 0; i < static_cast<int>(DigitalAction::END); ++i) {
+			auto const action = static_cast<DigitalAction>(i);
+			auto const primary = get_primary_keyboard_binding(action);
+			auto const secondary = get_secondary_keyboard_binding(action);
+
+			auto const keyboard_pressed = keys_pressed.contains(primary) || keys_pressed.contains(secondary);
+
+			InputDigitalActionData_t data{};
+			if (connected) { data = SteamInput()->GetDigitalActionData(controller, steam_handle_for(action)); }
+
+			auto const gamepad_pressed = data.bActive && data.bState;
+
+			ImGui::TableNextRow();
+
+			ImGui::TableNextColumn();
+			ImGui::Text("%d", i);
+
+			ImGui::TableNextColumn();
+			ImGui::TextColored(keyboard_pressed ? ImVec4(0.3f, 0.7f, 1.f, 1.f) : ImVec4(0.5f, 0.5f, 0.5f, 1.f), "%s", keyboard_pressed ? "PRESSED" : "-");
+
+			ImGui::TableNextColumn();
+			ImGui::TextColored(gamepad_pressed ? ImVec4(0.8f, 0.5f, 1.f, 1.f) : ImVec4(0.5f, 0.5f, 0.5f, 1.f), "%s", gamepad_pressed ? "PRESSED" : "-");
+
+			ImGui::TableNextColumn();
+			ImGui::TextColored(!connected ? ImVec4(0.5f, 0.5f, 0.5f, 1.f) : data.bActive ? ImVec4(0.3f, 1.f, 0.4f, 1.f) : ImVec4(1.f, 0.3f, 0.3f, 1.f), "%s", !connected ? "N/A" : data.bActive ? "YES" : "NO");
+
+			ImGui::TableNextColumn();
+			ImGui::Text("%llu", static_cast<unsigned long long>(steam_handle_for(action)));
+		}
+
+		ImGui::EndTable();
+	}
+
+	ImGui::SeparatorText("Analog Actions");
+
+	// -----------------------------
+	// Analog actions
+	// -----------------------------
+	if (ImGui::BeginTable("AnalogActions", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable)) {
+
+		ImGui::TableSetupColumn("Action");
+		ImGui::TableSetupColumn("X");
+		ImGui::TableSetupColumn("Y");
+		ImGui::TableSetupColumn("Active");
+		ImGui::TableSetupColumn("Handle");
+		ImGui::TableHeadersRow();
+
+		for (int i = 0; i < static_cast<int>(AnalogAction::END); ++i) {
+			auto const action = static_cast<AnalogAction>(i);
+			InputAnalogActionData_t data{};
+
+			if (connected) { data = SteamInput()->GetAnalogActionData(controller, steam_handle_for(action)); }
+
+			auto const moving = std::abs(data.x) > 0.01f || std::abs(data.y) > 0.01f;
+
+			ImGui::TableNextRow();
+
+			ImGui::TableNextColumn();
+			ImGui::Text("%d", i);
+
+			ImGui::TableNextColumn();
+			ImGui::TextColored(std::abs(data.x) > 0.01f ? ImVec4(0.8f, 0.5f, 1.f, 1.f) : ImVec4(0.6f, 0.6f, 0.6f, 1.f), "%.3f", data.x);
+
+			ImGui::TableNextColumn();
+			ImGui::TextColored(std::abs(data.y) > 0.01f ? ImVec4(0.8f, 0.5f, 1.f, 1.f) : ImVec4(0.6f, 0.6f, 0.6f, 1.f), "%.3f", data.y);
+
+			ImGui::TableNextColumn();
+			ImGui::TextColored(!connected ? ImVec4(0.5f, 0.5f, 0.5f, 1.f) : data.bActive ? ImVec4(0.3f, 1.f, 0.4f, 1.f) : ImVec4(1.f, 0.3f, 0.3f, 1.f), "%s", !connected ? "N/A" : data.bActive ? "YES" : "NO");
+
+			ImGui::TableNextColumn();
+			ImGui::Text("%llu", static_cast<unsigned long long>(steam_handle_for(action)));
+		}
+
+		ImGui::EndTable();
+	}
 }
 
 auto InputSystem::has_forbidden_duplicate_binding() const -> bool {
