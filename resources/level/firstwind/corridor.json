@@ -251,7 +251,6 @@
       "environmental_randomness": false,
       "interior": true,
       "lighting": false,
-      "sky_limit": 0,
       "timer": false,
       "toxic": false
     },
@@ -260,7 +259,8 @@
       "darken_factor": 0
     },
     "special_drop_id": 0,
-    "use_template": false
+    "use_template": false,
+    "zone_id": 0
   },
   "tile": {
     "animated": [
@@ -1399,8 +1399,8 @@
         145,
         146,
         115,
-        0,
-        0,
+        116,
+        116,
         112,
         113,
         114,
@@ -7359,7 +7359,7 @@
         0,
         0,
         0,
-        503,
+        0,
         503,
         0,
         0,
@@ -7455,7 +7455,7 @@
         0,
         0,
         0,
-        503,
+        0,
         503,
         0,
         0,
@@ -7551,8 +7551,8 @@
         0,
         0,
         0,
-        21,
-        22,
+        0,
+        503,
         0,
         0,
         0,
@@ -7647,8 +7647,8 @@
         0,
         0,
         0,
-        37,
-        38,
+        52,
+        54,
         0,
         0,
         0,

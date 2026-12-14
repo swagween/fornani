@@ -88,7 +88,6 @@ void Hoarder::update(automa::ServiceProvider& svc, world::Map& map, player::Play
 	if (Boss::has_flag_set(BossFlags::battle_mode)) {}
 
 	// animation
-
 	if (is_hostile()) {}
 	if (player.is_dead()) { request(HoarderState::cry); }
 

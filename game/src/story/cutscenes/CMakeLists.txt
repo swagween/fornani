@@ -14,6 +14,7 @@ nani_add_sources(
   FirstwindEscapePod.cpp
   HaunchIntro.cpp
   HaunchEscape.cpp
+  HaunchRaid.cpp
         LadyNimbusIntro.cpp
         Landing.cpp
         LothAtWorm.cpp

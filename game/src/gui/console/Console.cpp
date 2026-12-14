@@ -128,7 +128,7 @@ void Console::update(automa::ServiceProvider& svc) {
 				}
 				processed = true;
 			}
-			if (code.is_play_song() && m_process_code_before) {
+			if (code.is_play_song() && m_process_code_before && !code.extras) {
 				m_services->events.play_song_event.dispatch(code.value);
 				processed = true;
 			}
@@ -406,6 +406,7 @@ bool Console::process_code(MessageCode const& code) {
 	if (code.is(MessageCodeType::set_time_of_day)) { m_services->events.set_time_of_day_event.dispatch(code.value); }
 	if (code.is(MessageCodeType::fade_to_black)) { m_services->events.fade_to_black_event.dispatch(); }
 	if (code.is(MessageCodeType::fade_from_black)) { m_services->events.fade_from_black_event.dispatch(); }
+	if (code.is(MessageCodeType::play_song) && code.extras) { m_services->events.play_song_event.dispatch(code.value); }
 	if (code.is_item()) {
 		m_services->events.acquire_item_from_console_event.dispatch(*m_services, code.value);
 		if (m_speaker_id) { m_services->data.destroy_inspectable(m_speaker_id->get()); }

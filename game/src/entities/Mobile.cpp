@@ -33,6 +33,8 @@ void Mobile::set_desired_direction(SimpleDirection to) { directions.desired = Di
 
 bool Mobile::player_behind(player::Player& player) const { return player.get_center().x < get_collider().get_center().x; }
 
+void Mobile::draw_facing_debug_contents(player::Player& player) {}
+
 void Mobile::post_update(automa::ServiceProvider& svc, world::Map& map, player::Player& player, bool tick) {
 	if (p_flags.consume(MobileState::flip)) {
 		if (directions.desired.lnr != directions.actual.lnr) { p_animatable.flip(); }

@@ -328,7 +328,9 @@ void NPC::update([[maybe_unused]] automa::ServiceProvider& svc, [[maybe_unused]]
 		}
 	}
 	if (collider.has_value()) {
-		if (!get_collider().grounded() && !has_flag_set(NPCFlags::airborne) && !has_flag_set(NPCFlags::custom_requests)) { request(NPCAnimationState::fall); }
+		if (!get_collider().grounded() && !has_flag_set(NPCFlags::airborne) && !has_flag_set(NPCFlags::custom_requests)) {
+			if (Mobile::p_animatable.has_animation("fall")) { request(NPCAnimationState::fall); }
+		}
 	}
 	if (directions.actual.lnr != directions.desired.lnr && (!has_flag_set(NPCFlags::busy) || m_busy_timer.running()) && !was_requested(NPCAnimationState::special_2) && !has_flag_set(NPCFlags::custom_requests)) {
 		request(NPCAnimationState::turn);
@@ -571,7 +573,8 @@ fsm::StateFunction NPC::update_fall() {
 	p_state.actual = NPCAnimationState::fall;
 	if (collider.has_value()) {
 		if (get_collider().grounded()) {
-			request(NPCAnimationState::land);
+			Mobile::p_animatable.has_animation("land") ? request(NPCAnimationState::land) : request(NPCAnimationState::idle);
+			if (change_state(NPCAnimationState::idle, "idle")) { return std::move(fsm::StateFunction{NPC_BIND(update_idle)}); }
 			if (change_state(NPCAnimationState::land, "land")) { return std::move(fsm::StateFunction{NPC_BIND(update_land)}); }
 		}
 	}
@@ -666,6 +669,92 @@ fsm::StateFunction NPC::update_oneoff_1() {
 	return std::move(fsm::StateFunction{NPC_BIND(update_oneoff_1)});
 }
 
+void NPC::draw_facing_debug_contents(player::Player& player) {
+	auto constexpr green = ImVec4{0.3f, 1.f, 0.3f, 1.f};
+	auto constexpr red = ImVec4{1.f, 0.4f, 0.3f, 1.f};
+	auto constexpr yellow = ImVec4{1.f, 0.75f, 0.2f, 1.f};
+	auto constexpr grey = ImVec4{0.6f, 0.6f, 0.6f, 1.f};
+
+	auto const npc_center = get_collider().get_center();
+	auto const player_center = player.get_collider().get_center();
+
+	auto const face_player = has_flag_set(NPCFlags::face_player);
+	auto const cutscene = has_flag_set(NPCFlags::cutscene);
+	auto const no_animation = has_flag_set(NPCFlags::no_animation);
+	auto const custom_animation = has_flag_set(NPCFlags::custom_animation_control);
+
+	auto const should_face_player = face_player && !cutscene;
+	auto const calculated_direction = player_center.x < npc_center.x ? LNR::left : LNR::right;
+
+	auto const flip_pending = Mobile::p_flags.test(MobileState::flip);
+	auto const direction_matches = directions.actual.lnr == calculated_direction;
+
+	// Status
+	ImGui::SeparatorText("Facing Status");
+
+	if (!face_player) {
+		ImGui::TextColored(red, "NOT TRACKING PLAYER");
+	} else if (cutscene) {
+		ImGui::TextColored(yellow, "BLOCKED BY CUTSCENE");
+	} else if (direction_matches) {
+		ImGui::TextColored(green, "FACING PLAYER");
+	} else {
+		ImGui::TextColored(red, "NOT FACING PLAYER");
+	}
+
+	// Flags
+	ImGui::SeparatorText("Conditions");
+
+	auto const flag_row = [](char const* name, bool enabled, bool expected) { ImGui::TextColored(enabled == expected ? green : red, "%-28s %s", name, enabled ? "YES" : "NO"); };
+
+	flag_row("Face Player", face_player, true);
+	flag_row("Cutscene", cutscene, false);
+	flag_row("No Animation", no_animation, false);
+	flag_row("Custom Animation Control", custom_animation, false);
+
+	ImGui::TextColored(should_face_player ? green : red, "Should Face Player: %s", should_face_player ? "YES" : "NO");
+	ImGui::TextColored(p_state.desired == NPCAnimationState::turn ? green : red, "Desired State: %s", p_state.desired == NPCAnimationState::turn ? "TURN" : p_state.desired == NPCAnimationState::idle ? "IDLE" : "SOMETHING ELSE");
+	ImGui::TextColored(p_state.actual == NPCAnimationState::turn ? green : red, "Actual State: %s", p_state.actual == NPCAnimationState::turn ? "TURN" : p_state.actual == NPCAnimationState::idle ? "IDLE" : "SOMETHING ELSE");
+	ImGui::Text("Actual State INDEX: %i", static_cast<int>(p_state.actual));
+
+	// Directions
+	ImGui::SeparatorText("Directions");
+
+	auto const direction_name = [](LNR direction) -> char const* { return direction == LNR::left ? "LEFT" : "RIGHT"; };
+
+	ImGui::Text("Calculated: %s", direction_name(calculated_direction));
+	ImGui::Text("Desired:    %s", direction_name(directions.desired.lnr));
+	ImGui::Text("Actual:     %s", direction_name(directions.actual.lnr));
+
+	ImGui::TextColored(directions.desired.lnr == calculated_direction ? green : red, "Desired matches calculated: %s", directions.desired.lnr == calculated_direction ? "YES" : "NO");
+
+	ImGui::TextColored(direction_matches ? green : red, "Actual matches calculated: %s", direction_matches ? "YES" : "NO");
+
+	ImGui::TextColored(directions.desired.is_locked() ? yellow : green, "Direction Locked: %s", directions.desired.is_locked() ? "YES" : "NO");
+
+	// Positions
+	ImGui::SeparatorText("Collider Positions");
+
+	ImGui::Text("NPC:    (%.2f, %.2f)", npc_center.x, npc_center.y);
+	ImGui::Text("Player: (%.2f, %.2f)", player_center.x, player_center.y);
+
+	ImGui::TextColored(npc_center.x == player_center.x ? yellow : grey, "X Difference: %.2f", player_center.x - npc_center.x);
+
+	// Animation
+	ImGui::SeparatorText("Animation");
+
+	ImGui::TextColored(no_animation ? yellow : green, "Animation Enabled: %s", no_animation ? "NO" : "YES");
+
+	ImGui::TextColored(custom_animation ? yellow : green, "Custom Control: %s", custom_animation ? "YES" : "NO");
+
+	// Flip
+	ImGui::SeparatorText("Flip State");
+
+	ImGui::TextColored(flip_pending ? yellow : grey, "Flip Pending: %s", flip_pending ? "YES" : "NO");
+
+	ImGui::TextColored(directions.desired.lnr != directions.actual.lnr ? yellow : green, "Direction Change Required: %s", directions.desired.lnr != directions.actual.lnr ? "YES" : "NO");
+}
+
 bool NPC::change_state(NPCAnimationState next, std::string_view to) {
 	if (p_state.desired == next) {
 		Mobile::p_animatable.set_animation(to);
@@ -673,6 +762,8 @@ bool NPC::change_state(NPCAnimationState next, std::string_view to) {
 	}
 	return false;
 }
+
+void NPC::debug() {}
 
 NPCSchedule::NPCSchedule(dj::Json const& in) {
 	destinations.insert({TimeOfDay::night, in["night"].as<int>()});

@@ -286,6 +286,28 @@
             1
           ]
         ]
+      },
+      {
+        "background": false,
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": false,
+        "id": 406,
+        "label": "noble",
+        "position": [
+          21,
+          25
+        ],
+        "start_busy": false,
+        "suites": [
+          [
+            1
+          ]
+        ]
       }
     ],
     "portals": [
@@ -386,7 +408,8 @@
       "darken_factor": 0
     },
     "special_drop_id": 0,
-    "use_template": false
+    "use_template": false,
+    "zone_id": 0
   },
   "tile": {
     "animated": [

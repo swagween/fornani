@@ -38,9 +38,11 @@ void Collider::sync_components() {
 	vertical.set_dimensions({1.f, dimensions.y - 2.f * depth_buffer});
 	horizontal.set_dimensions({dimensions.x - 2.f * depth_buffer, 1.f});
 
+	auto eb = 0.f;
+	if (has_attribute(ColliderAttributes::soft_horizontal)) { eb = 1.f; }
 	predictive_vertical.set_dimensions({dimensions.x - 2.f * vertical_detector_buffer, dimensions.y + 2.f * vertical_detector_buffer});
-	predictive_horizontal.set_dimensions({dimensions.x + 2.f * horizontal_detector_buffer, dimensions.y - 3.f * horizontal_detector_buffer});
-	predictive_combined.set_dimensions(dimensions);
+	predictive_horizontal.set_dimensions({dimensions.x + 2.f * horizontal_detector_buffer, dimensions.y - 3.f * (horizontal_detector_buffer + eb)});
+	predictive_combined.set_dimensions(dimensions - sf::Vector2f{0.f, eb});
 
 	wallslider.set_position(sf::Vector2f{physics.position.x - wallslide_pad, physics.position.y + 2.f});
 	if (walljumper) { walljumper->set_position(physics.position + (dimensions * 0.5f) - (walljumper->get_dimensions() * 0.5f)); }

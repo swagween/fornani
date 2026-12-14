@@ -45,7 +45,6 @@ void HaunchIntro::update(automa::ServiceProvider& svc, SceneContext& context, wo
 
 	auto max_vel = 1000.f;
 	auto t = std::clamp(m_truck_path.get_velocity().length() / max_vel, 0.f, 1.f);
-	NANI_LOG_DEBUG(p_logger, "vel: {}", m_truck_path.get_velocity().length());
 	auto pitch = std::lerp(0.7f, 1.7f, t);
 	svc.soundboard.repeat_sound("truck_engine", 1, m_truck_path.get_position(), pitch);
 	m_truck_y_offset = std::sin(m_truck_shake.get());

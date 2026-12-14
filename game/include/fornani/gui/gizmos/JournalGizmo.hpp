@@ -35,6 +35,7 @@ class JournalGizmo : public Gizmo {
 	void refresh();
 	void set_text();
 	void switch_sections(automa::ServiceProvider& svc);
+	void sort();
 
 	void debug_window();
 

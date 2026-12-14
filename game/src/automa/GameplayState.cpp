@@ -58,7 +58,10 @@ void GameplayState::tick_update(ServiceProvider& svc, capo::IEngine& engine) {
 			flags.set(GameStateFlags::controls_request);
 			p_pause_window.value()->reset();
 		}
-		if (p_pause_window.value()->exit_requested()) { unpause(svc); }
+		if (p_pause_window.value()->exit_requested()) {
+			player->controller.stall_input(8);
+			unpause(svc);
+		}
 		if (svc.input_system.digital(input::DigitalAction::menu_close).triggered) { unpause(svc); }
 		set_flag(GameplayStateFlags::early_tick_return);
 	} else {

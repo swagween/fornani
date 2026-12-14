@@ -4,6 +4,10 @@
 
 namespace fornani::gui {
 
+constexpr static auto maximum_portrait_index_v = 48;
+
+static std::string get_portrait_texture_string(int const id) { return id >= maximum_portrait_index_v ? "character_portraits_2" : "character_portraits"; }
+
 Portrait::Portrait(automa::ServiceProvider& svc, sf::Texture const& texture, int id, bool left) : Portrait(svc, id, left) {
 	Drawable::set_texture(texture);
 
@@ -12,7 +16,7 @@ Portrait::Portrait(automa::ServiceProvider& svc, sf::Texture const& texture, int
 	set_texture_rect(sf::IntRect({}, sf::Vector2i{dimensions * constants::f_scale_factor}));
 }
 
-Portrait::Portrait(automa::ServiceProvider& svc, int id, bool left) : Drawable(svc, "character_portraits"), window{svc.assets.get_texture("portrait_window")}, m_id{id}, m_services{&svc} {
+Portrait::Portrait(automa::ServiceProvider& svc, int id, bool left) : Drawable(svc, get_portrait_texture_string(id)), window{svc.assets.get_texture("portrait_window")}, m_id{id}, m_services{&svc} {
 	dimensions = sf::Vector2f{64, 128};
 	end_position = sf::Vector2{pad_x, svc.window->i_screen_dimensions().y - pad_y - dimensions.y * constants::f_scale_factor};
 	bring_in();
@@ -22,8 +26,8 @@ Portrait::Portrait(automa::ServiceProvider& svc, int id, bool left) : Drawable(s
 
 	if (!m_texture.resize({64u, 512u})) {}
 	m_texture.clear(colors::transparent);
-	auto reel = sf::Sprite(svc.assets.get_texture("character_portraits"));
-	reel.setTextureRect(sf::IntRect(sf::Vector2i{dimensions}.componentWiseMul({m_id, 0}), sf::Vector2i{dimensions} * 4));
+	auto reel = sf::Sprite(svc.assets.get_texture(get_portrait_texture_string(id)));
+	reel.setTextureRect(sf::IntRect(sf::Vector2i{dimensions}.componentWiseMul({m_id % maximum_portrait_index_v, 0}), sf::Vector2i{dimensions} * 4));
 	m_texture.draw(reel);
 	m_texture.setRepeated(true);
 	m_texture.setSmooth(false);
@@ -42,7 +46,7 @@ void Portrait::update(automa::ServiceProvider& svc) {
 }
 
 void Portrait::render(sf::RenderWindow& win, bool shader) {
-	auto rect = sf::IntRect(sf::Vector2i{dimensions}.componentWiseMul({m_id, m_emotion}), sf::Vector2i{dimensions});
+	auto rect = sf::IntRect(sf::Vector2i{dimensions}.componentWiseMul({m_id % maximum_portrait_index_v, m_emotion}), sf::Vector2i{dimensions});
 	if (!flags.test(PortraitFlags::custom)) { set_texture_rect(rect); }
 	win.draw(window);
 	if (!shader) { win.draw(*this); }

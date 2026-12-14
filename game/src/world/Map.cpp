@@ -704,23 +704,47 @@ void Map::render(Renderer& renderer, automa::ServiceProvider& svc, sf::RenderWin
 		for (auto w : get_entities<Water>()) { w->render(win, cam, 1.0); }
 	}
 
-	sf::RenderTarget& target = win;
+	auto const camera = sf::Vector2f{};
 	auto const layer_flags =
 		LayerRenderFlags{.is_bg = false, .day_night_shift = m_attributes.properties.test(MapProperties::day_night_shift), .temp_shift = m_temperature_shift ? std::optional<float>{m_temperature_shift->get_normalized()} : std::nullopt};
+	auto composite_order = LayerCompositeOrder::obscuring;
+
 	for (auto [i, layer] : std::views::enumerate(get_layers())) {
+		auto const idx = layer->get_s_composite_order();
+		if (idx >= m_composite_layers.size()) { continue; }
+		auto& composite = m_composite_layers[idx];
+
+		if (layer->get_composite_order() != composite_order) {
+			composite_order = layer->get_composite_order();
+			composite.texture.clear(colors::transparent);
+		}
+
 		if (use_shader && !layer->ignore_lighting()) {
 			shader->set_texture_size(real_dimensions / constants::f_scale_factor);
 			shader->finalize(svc.data.biomes["properties"][get_biome_string()]["max_light"].as<float>());
-			layer->render(svc, target, shader.value(), m_palette.value(), m_camera_effects.shifter, cooldowns.fade_obscured.get_normalized(), cam, layer_flags);
+			layer->render(svc, composite.texture, shader.value(), m_palette.value(), m_camera_effects.shifter, cooldowns.fade_obscured.get_normalized(), camera, layer_flags);
 		} else {
-			layer->render(svc, target, m_camera_effects.shifter, cooldowns.fade_obscured.get_normalized(), cam, layer_flags);
+			layer->render(svc, composite.texture, m_camera_effects.shifter, cooldowns.fade_obscured.get_normalized(), camera, layer_flags);
 		}
 
 		if (i == m_middleground) {
 			for (auto n : get_entities<AmbientProp>()) {
-				if (n->is_foreground()) { n->is_light_shaded() ? n->render(win, m_entity_texture, cam) : n->render(win, cam, 1.f); }
+				if (n->is_foreground()) { n->is_light_shaded() ? n->render(win, m_entity_texture, camera) : n->render(win, camera, 1.f); }
 			}
 		}
+	}
+
+	// finalize all composites
+	for (auto& composite : m_composite_layers) { composite.texture.display(); }
+
+	// present all composites
+	for (auto const& composite : m_composite_layers) {
+		auto sprite = sf::Sprite{composite.texture.getTexture()};
+		sprite.setPosition(-cam);
+
+		if (composite.bordered) { sprite.move({-1024.f, -1024.f}); }
+
+		win.draw(sprite);
 	}
 
 	// for (auto& destructible : destructibles) { destructible->render(svc, win, cam); }
@@ -1097,6 +1121,28 @@ void Map::generate_layer_textures(automa::ServiceProvider& svc) {
 
 	NANI_LOG_INFO(m_logger, "Tileset size: {}x{}", size.x, size.y);
 	NANI_LOG_INFO(m_logger, "Image size: {}x{}", m_tileset_image.getSize().x, m_tileset_image.getSize().y);
+
+	m_composite_layers.clear();
+
+	auto constexpr composite_count = static_cast<std::size_t>(LayerCompositeOrder::COUNT);
+	auto const dim = sf::Vector2u{real_dimensions};
+
+	m_composite_layers.clear();
+	m_composite_layers.reserve(composite_count);
+
+	for (std::size_t i = 0; i < composite_count; ++i) { m_composite_layers.emplace_back(dim); }
+
+	std::array<bool, composite_count> created{};
+
+	for (auto const& layer : get_layers()) {
+		auto const idx = static_cast<std::size_t>(layer->get_composite_order());
+
+		if (created[idx]) { continue; }
+
+		auto const has_border = layer->get_composite_order() == LayerCompositeOrder::foreground;
+		m_composite_layers[idx].create(dim, has_border);
+		created[idx] = true;
+	}
 }
 
 void Map::register_collider(std::unique_ptr<shape::ICollider> collider) {
@@ -1417,6 +1463,7 @@ void Map::debug() {
 			test_mobile.emplace(*m_services, *this);
 		}
 	}
+	draw_npc_facing_debug(get_entities<NPC>(), *player);
 }
 
 bool Map::nearby(shape::Shape& first, shape::Shape& second) const {
@@ -1549,6 +1596,99 @@ enemy::Enemy* Map::get_enemy(int id) {
 	auto it = std::find_if(enemy_catalog.enemies.begin(), enemy_catalog.enemies.end(), [id](auto const& e) { return e->get_id() == id; });
 	if (it == enemy_catalog.enemies.end()) { return nullptr; }
 	return it->get();
+}
+
+void Map::draw_npc_facing_debug(std::vector<NPC*> const& npcs, player::Player& player) {
+	static int selected_index = 0;
+	static bool auto_closest = true;
+
+	if (!ImGui::Begin("NPC Facing Debug")) {
+		ImGui::End();
+		return;
+	}
+
+	if (npcs.empty()) {
+		ImGui::TextDisabled("No NPCs available.");
+		ImGui::End();
+		return;
+	}
+
+	auto const player_center = player.get_collider().get_center();
+
+	// Find closest NPC.
+	auto closest_index = -1;
+	auto closest_distance = std::numeric_limits<float>::max();
+
+	for (std::size_t i = 0; i < npcs.size(); ++i) {
+		if (!npcs[i]) { continue; }
+
+		auto const center = npcs[i]->get_collider().get_center();
+		auto const dx = center.x - player_center.x;
+		auto const dy = center.y - player_center.y;
+		auto const distance = dx * dx + dy * dy;
+
+		if (distance < closest_distance) {
+			closest_distance = distance;
+			closest_index = static_cast<int>(i);
+		}
+	}
+
+	// Automatically follow the closest NPC.
+	if (auto_closest && closest_index >= 0) { selected_index = closest_index; }
+
+	selected_index = std::clamp(selected_index, 0, static_cast<int>(npcs.size()) - 1);
+
+	ImGui::Checkbox("Closest to Player", &auto_closest);
+
+	ImGui::SameLine();
+
+	ImGui::BeginDisabled(auto_closest);
+	if (ImGui::Button("< Previous")) { selected_index = (selected_index - 1 + static_cast<int>(npcs.size())) % static_cast<int>(npcs.size()); }
+
+	ImGui::SameLine();
+
+	if (ImGui::Button("Next >")) { selected_index = (selected_index + 1) % static_cast<int>(npcs.size()); }
+	ImGui::EndDisabled();
+
+	ImGui::Separator();
+
+	// NPC dropdown.
+	auto const preview = std::format("NPC {}", selected_index);
+
+	if (ImGui::BeginCombo("Selected NPC", preview.c_str())) {
+		for (std::size_t i = 0; i < npcs.size(); ++i) {
+			if (!npcs[i]) { continue; }
+
+			auto const label = std::format("NPC {}", i);
+			auto const selected = selected_index == static_cast<int>(i);
+
+			if (ImGui::Selectable(label.c_str(), selected)) {
+				selected_index = static_cast<int>(i);
+				auto_closest = false;
+			}
+
+			if (selected) { ImGui::SetItemDefaultFocus(); }
+		}
+
+		ImGui::EndCombo();
+	}
+
+	if (npcs[selected_index]) {
+		auto const center = npcs[selected_index]->get_collider().get_center();
+		auto const dx = center.x - player_center.x;
+		auto const dy = center.y - player_center.y;
+		auto const distance = std::sqrt(dx * dx + dy * dy);
+
+		ImGui::Text("Distance: %.1f", distance);
+		ImGui::Separator();
+
+		// Draw diagnostics for the selected NPC.
+		npcs[selected_index]->draw_facing_debug_contents(player);
+	} else {
+		ImGui::TextDisabled("Selected NPC is invalid.");
+	}
+
+	ImGui::End();
 }
 
 MapAttributes::MapAttributes(dj::Json const& in) {

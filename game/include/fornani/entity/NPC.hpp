@@ -123,6 +123,8 @@ class NPC : public Entity, public Mobile, public StateMachine<NPCAnimationState>
 	[[nodiscard]] auto has_vehicle() const -> bool { return m_vehicle.has_value(); }
 	[[nodiscard]] auto get_vehicle() -> Vehicle& { return m_vehicle.value(); }
 
+	void draw_facing_debug_contents(player::Player& player) override;
+
   protected:
 	void set_force_interact(bool to) { to ? m_state.set(NPCState::force_interact) : m_state.reset(NPCState::force_interact); }
 
@@ -130,7 +132,9 @@ class NPC : public Entity, public Mobile, public StateMachine<NPCAnimationState>
 
   private:
 	bool change_state(NPCAnimationState next, std::string_view to);
+	void debug();
 
+  private:
 	std::unordered_map<int, NPCVoiceCue> m_voice_cues{};
 
 	std::optional<MobileProp> m_mobile_prop;

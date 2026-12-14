@@ -208,10 +208,15 @@ auto QuestTable::print_progressions(std::string_view tag, std::string_view ident
 }
 
 auto QuestTable::readout(std::string_view tag, std::string_view identifier) const -> std::string {
-	if (!m_quests.contains(tag.data())) { return ""; }
-	auto current_objective = std::string{};
+	std::string current_objective = "<no data>";
+	if (!m_quests.contains(std::string{tag})) { return current_objective; }
 	for (auto const& objective : m_registry->get_json(tag)["objectives"].as_array()) {
-		if (objective["index"].as<int>() == get_quest_progression(tag)) { current_objective = objective["readout"].as_string(); }
+		if (objective["index"].as<int>() == get_quest_progression(tag)) { return objective["readout"].as_string(); }
+		if (objective["index_range"]) {
+			auto const l = objective["index_range"][0].as<int>();
+			auto const r = objective["index_range"][1].as<int>();
+			if (get_quest_progression(tag) >= l && get_quest_progression(tag) <= r) { current_objective = objective["readout"].as_string(); }
+		}
 	}
 	return current_objective;
 }

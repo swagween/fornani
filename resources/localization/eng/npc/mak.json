@@ -1,0 +1,48 @@
+{
+  "1": {
+    "responses": [
+      [
+        {
+          "codes": [[1, 1]],
+          "message": "I, uh... I wouldn't call it an adventure."
+        }
+      ]
+    ],
+    "suite": [
+      [
+        {
+          "message": "Oh, it's you. Where the heck have you been?"
+        },
+        {
+          "codes": [[1, 0]],
+          "message": "I swear, if you were off adventuring while I was stuck here... Life is so unfair."
+        }
+      ],
+      [
+        {
+          "message": "Well, anything is better than being stuck around here all day."
+        },
+        {
+          "message": "Dad always told me I was too young to fight against Skycorps, and now he's gone... I just want to be a hero like him."
+        },
+        {
+          "message": "But instead I have to stay here and 'watch over things'..."
+        },
+        {
+          "codes": [[13, 50, 400]],
+          "message": "I was going to check out this old warehouse, but even that's locked up. This place is so boring."
+        }
+      ]
+    ]
+  },
+  "2": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "messages": ["What's up?", "Any cool stories you can tell me?", "I'll get out of here someday..."]
+        }
+      ]
+    ]
+  }
+}

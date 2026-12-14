@@ -97,15 +97,19 @@ void Layer::render(automa::ServiceProvider& svc, sf::RenderTarget& win, graphics
 		}
 	} else {
 		auto sprite = sf::Sprite{m_texture.day.getTexture()};
+		auto states = sf::RenderStates{};
 		set_sprite(sprite, cam);
 		if (obscuring()) {
+			if (alpha < 255) { states.blendMode = sf::BlendNone; }
 			sprite.setColor({255, 255, 255, alpha});
-			win.draw(sprite);
+			win.draw(sprite, states);
 			sprite.setColor(sf::Color::White);
 		}
+		states = {};
 		if (reverse_obscuring()) {
+			if (revalpha < 255) { states.blendMode = sf::BlendNone; }
 			sprite.setColor({255, 255, 255, revalpha});
-			win.draw(sprite);
+			win.draw(sprite, states);
 			sprite.setColor(sf::Color::White);
 		}
 		if (not_obscuring()) {

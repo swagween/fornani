@@ -128,10 +128,7 @@
           "message": "That would be excellent. Despite what it may seem, these old knees aren't much fit for spelunking!"
         },
         {
-          "codes": [
-            [14, 2],
-            [1, 3]
-          ],
+          "codes": [[1, 3]],
           "message": "Hmm..."
         }
       ],
@@ -166,7 +163,8 @@
         {
           "codes": [
             [27, 22, 1],
-            [13, 2, 300]
+            [13, 2, 300],
+            [14, 2, 1]
           ],
           "message": "In short, I need a screwdriver. Bring me one of those, and we can get building!"
         }
@@ -382,7 +380,11 @@
       [
         {
           "codes": [[1, 0]],
-          "messages": ["Bring that floppy disc to Ashtown. It's our best shot at stopping Skycorps.", "We've placed enormous trust in you, Nani. Break your family's mold.", "What do you need?"]
+          "messages": [
+            "Bring that floppy disc to Ashtown. It's our best shot at stopping Skycorps.",
+            "We've placed enormous trust in you, Nani. Break your family's mold.",
+            "What do you need?"
+          ]
         }
       ],
       [
@@ -1060,7 +1062,11 @@
               [1, 0]
             ]
           ],
-          "messages": ["There's always work that needs doing.", "Yes?", "You never cease to impress me."]
+          "messages": [
+            "There's always work that needs doing.",
+            "Yes?",
+            "You never cease to impress me."
+          ]
         }
       ],
       [

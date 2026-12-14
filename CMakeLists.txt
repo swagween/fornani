@@ -10,7 +10,7 @@ if (NOT DEFINED FORNANI_ROOT_DIR)
 endif ()
 
 project(fornani
-    VERSION 4.7.1
+    VERSION 4.7.2
     LANGUAGES CXX
 )
 

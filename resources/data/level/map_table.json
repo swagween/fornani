@@ -134,6 +134,36 @@
     },
     {
       "folder": "config",
+      "label": "layer_test_1.json",
+      "region": "firstwind",
+      "room_id": 555440
+    },
+    {
+      "folder": "config",
+      "label": "layer_test_2.json",
+      "region": "firstwind",
+      "room_id": 555441
+    },
+    {
+      "folder": "config",
+      "label": "layer_test_3.json",
+      "region": "overturned",
+      "room_id": 555442
+    },
+    {
+      "folder": "config",
+      "label": "layer_test_4.json",
+      "region": "overturned",
+      "room_id": 555443
+    },
+    {
+      "folder": "config",
+      "label": "layer_test_5.json",
+      "region": "frozen",
+      "room_id": 555444
+    },
+    {
+      "folder": "config",
       "label": "test_portals.json",
       "region": "toxic",
       "room_id": 6767672
@@ -297,7 +327,7 @@
     {
       "folder": "forgetville",
       "label": "forgetville_station.json",
-      "region": "junkyard",
+      "region": "nightside",
       "room_id": 810
     },
     {
@@ -633,7 +663,7 @@
     {
       "folder": "kariba",
       "label": "abilities.json",
-      "region": "kariba",
+      "region": "junkyard",
       "room_id": 97
     },
     {

@@ -94,6 +94,28 @@
             2
           ]
         ]
+      },
+      {
+        "background": false,
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": 0,
+        "face_player": true,
+        "hidden": false,
+        "id": 407,
+        "label": "noble",
+        "position": [
+          11,
+          25
+        ],
+        "start_busy": false,
+        "suites": [
+          [
+            1
+          ]
+        ]
       }
     ],
     "portals": [

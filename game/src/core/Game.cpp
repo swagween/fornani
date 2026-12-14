@@ -364,6 +364,13 @@ void Game::playtester_portal(sf::RenderWindow& window) {
 					ImGui::SliderInt("dampen", &damp, 1, 500);
 					if (ImGui::Button("Shake")) { services.camera_controller.shake(freq, ener, time, damp); }
 					if (ImGui::Button("Toggle Freedom")) { services.camera_controller.is_free() ? services.camera_controller.constrain() : services.camera_controller.free(); }
+					static float zoom = 1.f;
+					if (ImGui::SliderFloat("Zoom", &zoom, 0.f, 2.f)) {
+						m_zooming = true;
+						auto view = services.window->get_view();
+						view.zoom(zoom);
+						services.window->get().setView(view);
+					}
 					ImGui::EndTabItem();
 				}
 				if (ImGui::BeginTabItem("Ticker")) {

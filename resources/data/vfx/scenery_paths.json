@@ -1,29 +1,56 @@
 {
-	"army_truck": [
-		{
-			"label": "arrive",
-			"path": [
-				{
-					"position": [ -400, 94 ]
-				},
-				{
-					"position": [ 64, 94 ]
-				}
-			]
-		},
-		{
-			"label": "depart",
-			"path": [
-				{
-					"position": [ 64, 94 ]
-				},
-				{
-					"position": [ 528, 94 ]
-				},
-				{
-					"position": [ 992, 94 ]
-				}
-			]
-		}
-	]
+  "army_truck": [
+    {
+      "label": "arrive",
+      "path": [
+        {
+          "position": [-400, 94]
+        },
+        {
+          "position": [64, 94]
+        }
+      ]
+    },
+    {
+      "label": "depart",
+      "path": [
+        {
+          "position": [64, 94]
+        },
+        {
+          "position": [528, 94]
+        },
+        {
+          "position": [992, 94]
+        }
+      ]
+    }
+  ],
+  "army_truck_2": [
+    {
+      "label": "arrive",
+      "path": [
+        {
+          "position": [600, 252]
+        },
+        {
+          "position": [1000, 252]
+        }
+      ]
+    },
+    {
+      "label": "depart",
+      "path": [
+        {
+          "position": [64, 94]
+        },
+        {
+          "position": [528, 94]
+        },
+        {
+          "position": [992, 94]
+        }
+      ]
+    }
+  ]
 }

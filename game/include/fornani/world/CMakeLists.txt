@@ -3,6 +3,7 @@ nani_add_headers(
         BrittleBlock.hpp
         Camera.hpp
         CameraAnchor.hpp
+        CompositeLayer.hpp
         FallingBlock.hpp
         Grid.hpp
         HazardMap.hpp

@@ -58,6 +58,8 @@ class Mobile : public Polymorphic {
 	[[nodiscard]] auto get_global_center() const -> sf::Vector2f { return collider.value().get().get_reference().get_center(); }
 	[[nodiscard]] auto get_collider() const -> shape::Collider& { return collider.value().get().get_reference(); }
 
+	virtual void draw_facing_debug_contents(player::Player& player);
+
   protected:
 	Animatable p_animatable;
 	std::optional<shape::RegisteredCollider> owned_collider;

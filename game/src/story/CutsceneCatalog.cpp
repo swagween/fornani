@@ -14,6 +14,7 @@
 #include <fornani/story/cutscene/FirstwindEscapePod.hpp>
 #include <fornani/story/cutscene/HaunchEscape.hpp>
 #include <fornani/story/cutscene/HaunchIntro.hpp>
+#include <fornani/story/cutscene/HaunchRaid.hpp>
 #include <fornani/story/cutscene/LadyNimbusIntro.hpp>
 #include <fornani/story/cutscene/Landing.hpp>
 #include <fornani/story/cutscene/LothAtWorm.hpp>
@@ -51,6 +52,7 @@ void CutsceneCatalog::push_cutscene(automa::ServiceProvider& svc, world::Map& ma
 	case 117: cutscenes.push_back(std::make_unique<EncounterMinigus>(svc)); break;
 	case 118: cutscenes.push_back(std::make_unique<FirstwindEscapePod>(svc, map)); break;
 	case 227: cutscenes.push_back(std::make_unique<EncounterLynx>(svc)); break;
+	case 400: cutscenes.push_back(std::make_unique<HaunchRaid>(svc, map)); break;
 	case 401: cutscenes.push_back(std::make_unique<EncounterMastiff>(svc)); break;
 	case 601: cutscenes.push_back(std::make_unique<LadyNimbusIntro>(svc)); break;
 	case 509: cutscenes.push_back(std::make_unique<BrynPostMiaag>(svc)); break;

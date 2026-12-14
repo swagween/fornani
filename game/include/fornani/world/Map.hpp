@@ -15,6 +15,7 @@
 #include <fornani/entities/world/TestMobile.hpp>
 #include <fornani/entities/world/Waterfall.hpp>
 #include <fornani/entity/EntitySet.hpp>
+#include <fornani/entity/NPC.hpp>
 #include <fornani/graphics/Background.hpp>
 #include <fornani/graphics/Biome.hpp>
 #include <fornani/graphics/CameraController.hpp>
@@ -36,6 +37,7 @@
 #include <fornani/world/BrittleBlock.hpp>
 #include <fornani/world/CameraAnchor.hpp>
 #include <fornani/world/Checkpoint.hpp>
+#include <fornani/world/CompositeLayer.hpp>
 #include <fornani/world/HazardMap.hpp>
 #include <fornani/world/Incinerite.hpp>
 #include <fornani/world/Layer.hpp>
@@ -314,6 +316,9 @@ class Map {
 	sf::RenderTexture m_static_entity_texture{};
 
   private:
+	void draw_npc_facing_debug(std::vector<NPC*> const& npcs, player::Player& player);
+
+  private:
 	MapAttributes m_attributes{};
 	util::BitFlags<LayerProperties> m_layer_properties{};
 
@@ -322,6 +327,8 @@ class Map {
 	std::vector<std::unique_ptr<vfx::Emitter>> active_emitters{};
 	std::vector<Explosion> m_explosions{};
 	std::vector<ExplosionSpecifications> m_chain_explosions{};
+
+	std::vector<CompositeLayer> m_composite_layers{};
 
 	// weather
 	std::optional<vfx::WeatherSpecifications> m_weather_specs{};

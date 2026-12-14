@@ -1,0 +1,13 @@
+{
+  "1": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "codes": [0, 1],
+          "messages": ["Hey Nani, lookin' cute as ever, haha...", "Nice guns you got.", "Been a while, eh?"]
+        }
+      ]
+    ]
+  }
+}

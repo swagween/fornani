@@ -11,6 +11,9 @@ nani_add_headers(
   EncounterLynx.hpp
   EncounterMastiff.hpp
   FirstwindEscapePod.hpp
+  HaunchEscape.hpp
+  HaunchIntro.hpp
+  HaunchRaid.hpp
         LadyNimbusIntro.hpp
         Landing.hpp
         LothAtWorm.hpp

@@ -51,8 +51,7 @@ JournalGizmo::JournalGizmo(automa::ServiceProvider& svc, world::Map& map, sf::Ve
 	for (auto& record : svc.data.get_bestiary()) {
 		if (m_services->data.enemy[record.tag]["metadata"]["boss"].as_bool()) { record.boss = true; }
 	}
-	std::stable_partition(svc.data.get_bestiary().begin(), svc.data.get_bestiary().end(), [](auto const& record) { return record.boss; });
-	std::stable_partition(m_text.listing.begin(), m_text.listing.end(), [&svc](auto const& entry) { return !svc.quest_table.is_quest_complete(entry.tag); });
+	sort();
 }
 
 void JournalGizmo::update(automa::ServiceProvider& svc, [[maybe_unused]] player::Player& player, [[maybe_unused]] world::Map& map, sf::Vector2f position) {
@@ -250,9 +249,13 @@ void JournalGizmo::set_text() {
 	if (is_quest()) {
 		m_text.objective->load_single_message(m_services->quest_table.readout(m_text.listing.at(m_selector->get_current_selection()).tag));
 		m_text.objective->set_font_color(colors::pioneer_mid_red);
-		if (m_text.objective->current_message().data.getString().isEmpty()) {
-			m_text.objective->load_single_message(m_services->data.gui_text["menu"]["completed"].as_string());
-			m_text.objective->set_font_color(colors::navy_blue);
+		for (auto [i, entry] : std::views::enumerate(m_text.listing)) {
+			if (!m_selector) { continue; }
+			if (!is_selected() || !m_text.objective || m_selector->get_current_selection() != i) { continue; }
+			if (m_services->quest_table.is_quest_complete(entry.tag)) {
+				m_text.objective->load_single_message(m_services->data.gui_text["menu"]["completed"].as_string());
+				m_text.objective->set_font_color(colors::navy_blue);
+			}
 		}
 	}
 	if (is_bestiary()) {
@@ -323,19 +326,57 @@ void JournalGizmo::switch_sections(automa::ServiceProvider& svc) {
 	}
 	m_text.objective.emplace(svc);
 	m_text.objective->set_font(svc.text.fonts.basic);
+	sort();
 	set_text();
 }
 
+void JournalGizmo::sort() {
+	std::stable_partition(m_services->data.get_bestiary().begin(), m_services->data.get_bestiary().end(), [](auto const& record) { return record.boss; });
+	std::stable_partition(m_text.listing.begin(), m_text.listing.end(), [&services = m_services](auto const& entry) { return !services->quest_table.is_quest_complete(entry.tag); });
+}
+
 void JournalGizmo::debug_window() {
-	ImGui::SetNextWindowSize(ImVec2{256.f, 128.f});
+	ImGui::SetNextWindowSize(ImVec2{420.f, 400.f}, ImGuiCond_FirstUseEver);
+
 	if (ImGui::Begin("Builder Debug")) {
 		if (m_selector) {
 			ImGui::Text("Selection: %i", m_selector->get_current_selection());
 			ImGui::Text("Selector Index: (%i, %i)", m_selector->get_index().x, m_selector->get_index().y);
 			ImGui::Text("Scroll Offset: (%.2f, %.2f)", m_scroll_offset.x, m_scroll_offset.y);
 		}
-		ImGui::End();
+
+		ImGui::SeparatorText("Quest Text");
+
+		ImGui::Text("Is Quest: %s", is_quest() ? "Yes" : "No");
+		ImGui::Text("Is Selected: %s", is_selected() ? "Yes" : "No");
+		ImGui::Text("Listing Size: %zu", m_text.listing.size());
+		ImGui::Text("Objective Exists: %s", m_text.objective ? "Yes" : "No");
+
+		if (m_text.objective) { ImGui::Text("Current Message: %s", m_text.objective->current_message().data.getString().toAnsiString().c_str()); }
+
+		ImGui::SeparatorText("Quest Entries");
+
+		auto const selection = m_selector ? m_selector->get_current_selection() : -1;
+
+		for (auto const [i, entry] : std::views::enumerate(m_text.listing)) {
+			auto const completed = m_services->quest_table.is_quest_complete(entry.tag);
+			auto const readout = m_services->quest_table.readout(entry.tag);
+
+			if (i == selection) { ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(100, 255, 100, 255)); }
+
+			ImGui::Text("[%zu] Tag: %s", i, entry.tag.c_str());
+			ImGui::SameLine();
+			ImGui::TextDisabled("%s", i == selection ? "< SELECTED" : "");
+
+			ImGui::Text("    Completed: %s", completed ? "Yes" : "No");
+			ImGui::Text("    Readout: %s", readout.c_str());
+
+			if (i == selection) { ImGui::PopStyleColor(); }
+
+			ImGui::Separator();
+		}
 	}
+	ImGui::End();
 }
 
 } // namespace fornani::gui

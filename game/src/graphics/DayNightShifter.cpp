@@ -7,6 +7,8 @@
 namespace fornani::graphics {
 
 void DayNightShifter::render(automa::ServiceProvider& svc, sf::RenderTarget& win, sf::Sprite& sprite, int ctr, float temp) {
+	auto states = sf::RenderStates{};
+	states.blendMode = sf::BlendNone;
 	if (auto alpha = get_temperature_alpha(ctr, temp)) {
 		sprite.setColor({255, 255, 255, *alpha});
 		win.draw(sprite);
@@ -35,9 +37,11 @@ void DayNightShifter::render(automa::ServiceProvider& svc, sf::RenderTarget& win
 }
 
 void DayNightShifter::render(automa::ServiceProvider& svc, sf::RenderTarget& win, sf::Sprite& sprite, int ctr, std::uint8_t const native_alpha, float temp) {
+	auto states = sf::RenderStates{};
+	if (native_alpha < 255U) { states.blendMode = sf::BlendNone; }
 	if (auto alpha = get_temperature_alpha(ctr, temp, native_alpha)) {
 		sprite.setColor({255, 255, 255, *alpha});
-		win.draw(sprite);
+		win.draw(sprite, states);
 		++debug::draw_calls;
 	} else {
 		auto const cycle = svc.world_clock.as_trio();
@@ -47,13 +51,13 @@ void DayNightShifter::render(automa::ServiceProvider& svc, sf::RenderTarget& win
 			std::uint8_t const alpha = from_cycle > cycle ? native_alpha : static_cast<std::uint8_t>(std::lerp(0.f, static_cast<float>(native_alpha), 1.f - svc.world_clock.get_transition()));
 
 			sprite.setColor({255, 255, 255, alpha});
-			win.draw(sprite);
+			win.draw(sprite, states);
 			++debug::draw_calls;
 		} else if (ctr == from_cycle && svc.world_clock.is_transitioning()) {
 			std::uint8_t const alpha = from_cycle <= cycle ? native_alpha : static_cast<std::uint8_t>(std::lerp(0.f, static_cast<float>(native_alpha), svc.world_clock.get_transition()));
 
 			sprite.setColor({255, 255, 255, alpha});
-			win.draw(sprite);
+			win.draw(sprite, states);
 			++debug::draw_calls;
 		}
 	}

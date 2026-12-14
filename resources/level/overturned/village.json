@@ -541,6 +541,216 @@
             1
           ]
         ]
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": false,
+        "id": 400,
+        "label": "mak",
+        "position": [
+          12,
+          12
+        ],
+        "start_busy": false,
+        "suites": [
+          [
+            1,
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 1,
+            "strict": false,
+            "tag": "defeat_haunch"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": false,
+        "id": 400,
+        "label": "charlie",
+        "position": [
+          49,
+          27
+        ],
+        "start_busy": false,
+        "suites": [
+          [
+            1,
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": true,
+        "id": 400,
+        "label": "jimmy",
+        "position": [
+          83,
+          22
+        ],
+        "start_busy": false
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": true,
+        "id": 400,
+        "label": "wames",
+        "position": [
+          85,
+          21
+        ],
+        "start_busy": false
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": true,
+        "id": 400,
+        "label": "noble",
+        "position": [
+          80,
+          22
+        ],
+        "start_busy": false
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": true,
+        "id": 400,
+        "label": "mak",
+        "position": [
+          82,
+          22
+        ],
+        "start_busy": false
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": true,
+        "id": 400,
+        "label": "sylvio",
+        "position": [
+          78,
+          22
+        ],
+        "start_busy": false
+      },
+      {
+        "background": false,
+        "contingencies": [
+          {
+            "requirement": 0,
+            "strict": true,
+            "tag": "haunch_raid"
+          }
+        ],
+        "dimensions": [
+          1,
+          1
+        ],
+        "direction": -1,
+        "face_player": true,
+        "hidden": true,
+        "id": 400,
+        "label": "haunch",
+        "position": [
+          66,
+          22
+        ],
+        "start_busy": false
       }
     ],
     "portals": [
@@ -833,9 +1043,9 @@
           1,
           1
         ],
-        "foreground": true,
+        "foreground": false,
         "id": 0,
-        "length": 4,
+        "length": 3,
         "position": [
           49,
           15
@@ -21517,7 +21727,7 @@
         0,
         0,
         0,
-        0,
+        488,
         0,
         0,
         0,

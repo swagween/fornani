@@ -17,5 +17,9 @@
   "moms_grave": {
     "stall_idle": true,
     "hide_weapon": true
+  },
+  "haunch_raid": {
+    "no_player": true,
+    "target_state_on_end": 237
   }
 }

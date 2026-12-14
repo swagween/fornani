@@ -27,6 +27,7 @@ class DayNightShifter;
 namespace fornani::world {
 
 enum class LayerType : std::uint8_t { background, middleground, foreground, reverse_obscuring, obscuring };
+enum class LayerCompositeOrder : std::uint8_t { backdrop, background, foreground, reverse_obscuring, obscuring, COUNT };
 enum class LayerFlags : std::uint8_t { ignore_lighting, animated };
 
 struct AnimatedLayerTexture {
@@ -52,8 +53,15 @@ class Layer {
 		if (order == partition.y - 1 && has_obscuring) { m_type = LayerType::obscuring; }
 		ignore_lighting ? m_flags.set(LayerFlags::ignore_lighting) : m_flags.reset(LayerFlags::ignore_lighting);
 		animated ? m_flags.set(LayerFlags::animated) : m_flags.reset(LayerFlags::animated);
+		m_composite_order = LayerCompositeOrder::obscuring;
+		if (m_type == LayerType::obscuring) { m_composite_order = LayerCompositeOrder::reverse_obscuring; }
+		if (m_type == LayerType::middleground || m_type == LayerType::foreground) { m_composite_order = LayerCompositeOrder::foreground; }
+		if (m_type == LayerType::background) { m_composite_order = LayerCompositeOrder::background; }
+		if (order == 0) { m_composite_order = LayerCompositeOrder::backdrop; }
 	}
 	void update(automa::ServiceProvider& svc);
+	void render(automa::ServiceProvider& svc, sf::RenderTarget& win, graphics::DayNightShifter& shifter, float fade, sf::Vector2f cam, LayerRenderFlags flags = {}) const;
+	void render(automa::ServiceProvider& svc, sf::RenderTarget& win, LightShader& shader, Palette& palette, graphics::DayNightShifter& shifter, float fade, sf::Vector2f cam, LayerRenderFlags flags = {}) const;
 	[[nodiscard]] auto background() const -> bool { return m_type == LayerType::background; }
 	[[nodiscard]] auto foreground() const -> bool { return m_type == LayerType::foreground; }
 	[[nodiscard]] auto middleground() const -> bool { return m_type == LayerType::middleground; }
@@ -63,6 +71,8 @@ class Layer {
 	[[nodiscard]] auto get_render_order() const -> std::uint8_t { return m_render_order; }
 	[[nodiscard]] auto get_i_render_order() const -> int { return static_cast<int>(m_render_order); }
 	[[nodiscard]] auto get_layer_type() const -> LayerType { return m_type; }
+	[[nodiscard]] auto get_composite_order() const -> LayerCompositeOrder { return m_composite_order; }
+	[[nodiscard]] auto get_s_composite_order() const -> std::size_t { return static_cast<std::size_t>(m_composite_order); }
 	[[nodiscard]] auto ignore_lighting() const -> bool { return m_flags.test(LayerFlags::ignore_lighting); }
 	[[nodiscard]] auto is_animated() const -> bool { return m_flags.test(LayerFlags::animated); }
 	auto get_texture() const -> sf::Texture const&;
@@ -76,10 +86,9 @@ class Layer {
 
   private:
 	void generate_textures(sf::Texture const& tex, bool day_night_shift, bool temp);
-	void render(automa::ServiceProvider& svc, sf::RenderTarget& win, graphics::DayNightShifter& shifter, float fade, sf::Vector2f cam, LayerRenderFlags flags = {}) const;
-	void render(automa::ServiceProvider& svc, sf::RenderTarget& win, LightShader& shader, Palette& palette, graphics::DayNightShifter& shifter, float fade, sf::Vector2f cam, LayerRenderFlags flags = {}) const;
 	std::uint8_t m_render_order{};
 	LayerType m_type{};
+	LayerCompositeOrder m_composite_order{};
 	LayerTexture m_texture{};
 	std::optional<AnimatedLayerTexture> m_animated_texture{};
 	util::Circuit m_current_frame{6};
@@ -88,4 +97,5 @@ class Layer {
 
 	io::Logger m_logger{"world"};
 };
+
 } // namespace fornani::world
