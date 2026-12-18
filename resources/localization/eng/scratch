@@ -381,3 +381,75 @@ Nani, hop on. Let's get out of here!
 NIMBUS
 Looks like we'll get two birds with one stone.
 Gus, after them!
+
+/// Haunch Raid
+
+HAUNCH 10
+Now, now, don't all panic and start throwin' rocks again.
+
+JIMMY 10
+What do you want, Haunch? Don't forget, you signed a treaty. Would you dare dishonor it?
+
+HAUNCH 11
+Relax, Chieftain. Today I come peacefully.
+
+WAMES 10
+Peacefully? And yet you bring a pair of mutant grunts with guns pointed at us?
+
+HAUNCH 12
+Heh. Can't be too careful, now, can we? Anyhow, I'm just here to sort out some orders from the higher-ups. Y'know, the usual bureaucratic type stuff.
+
+JIMMY 11
+Spit it out!
+
+HAUNCH 13
+I'm here for Nani. Just gonna ask her a few questions, is all. Nothing violent...
+
+JIMMY 12
+She's not here. And your guess is as good as ours as to where she might be. She has her mother's spirit.
+
+(Jimmy walks forward)
+
+You remember her mother, don't you, Sergeant? Biryanne?
+
+HAUNCH 14
+I already told you, her blood ain't on my hands.
+
+JIMMY 13
+You can shift the blame all you want, but the bottom line is that you took her hostage and she never came back!
+
+HAUNCH 15
+Easy, Chief. Just tell me where Nani is and I'll leave you alone.
+
+MAK 10
+He already told you, we don't know.
+
+NOBLE 10
+Mak! Do not speak...
+
+HAUNCH 16
+Now, who is this little spitfire? Have we got ourselves a volunteer as our next hostage?
+
+JIMMY 14
+You will take no more hostages! It violates the treaty!
+
+HAUNCH 17
+Have another look at the fine print, Chief. If you can't tell me where Nani is, you leave me little choice. C'mon, kid. You're comin' with us.
+
+NOBLE 11
+No!
+
+MAK 11
+It's fine.
+(MAK walks forward)
+I'll go. Better to keep the peace, right?
+
+HAUNCH 18
+Atta boy. Hop in.
+
+(MAK gets in the truck)
+
+HAUNCH
+This ain't over, Chief. We'll find your children sooner or later.
+
+(HAUNCH leaves)

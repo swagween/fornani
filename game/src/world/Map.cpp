@@ -102,6 +102,8 @@ Map::~Map() {
 
 void Map::load(automa::ServiceProvider& svc, [[maybe_unused]] SceneContext& context, int room_number) {
 
+	m_context = &context;
+
 	svc.current_room = room_number;
 
 	unserialize(svc, room_number);
@@ -650,6 +652,10 @@ void Map::render(Renderer& renderer, automa::ServiceProvider& svc, sf::RenderWin
 	renderer.flush();
 	for (auto& bed : beds) { bed.render(svc, win, cam); }
 	for (auto& chest : chests) { chest->render(win, cam); }
+
+	if (m_context) {
+		for (auto& cutscene : m_context->cutscene_catalog.cutscenes) { cutscene->render_in_middle(win, cam); }
+	}
 
 	if (m_entities) {
 		for (auto n : get_entities<NPC>()) {

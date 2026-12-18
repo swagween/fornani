@@ -23,7 +23,9 @@ Fire::Fire(automa::ServiceProvider& svc, sf::Vector2f position, int lookup)
 void Fire::update(automa::ServiceProvider& svc, player::Player& player, Map& map, std::optional<std::unique_ptr<gui::Console>>& console) {
 	tick();
 	sparkler.update(svc);
-	if (svc.ticker.every_x_ticks(64) && !player.has_flag_set(player::PlayerFlags::boss_fight)) { map.spawn_emitter(svc, "smoke", bounding_box.get_center() - sf::Vector2f{0.f, 32.f}, {UND::up}, bounding_box.get_dimensions()); }
+	if (svc.ticker.every_x_ticks(64) && !player.has_flag_set(player::PlayerFlags::boss_fight) && !has_flag_set(FireFlags::no_smoke)) {
+		map.spawn_emitter(svc, "smoke", bounding_box.get_center() - sf::Vector2f{0.f, 32.f}, {UND::up}, bounding_box.get_dimensions());
+	}
 	if ((player.hurtbox.get_center() - bounding_box.get_center()).length() < 100.f) { player.add_chill(-0.002f); }
 	svc.soundboard.repeat_sound("campfire", 3U, bounding_box.get_center());
 }

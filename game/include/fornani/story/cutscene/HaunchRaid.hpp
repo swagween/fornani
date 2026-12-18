@@ -14,7 +14,7 @@ class HaunchRaid final : public Cutscene {
   public:
 	explicit HaunchRaid(automa::ServiceProvider& svc, world::Map& map);
 	void update(automa::ServiceProvider& svc, SceneContext& context, world::Map& map, player::Player& player) override;
-	void render(sf::RenderWindow& win, sf::Vector2f cam) override;
+	void render_in_middle(sf::RenderWindow& win, sf::Vector2f cam) override;
 
   private:
 	util::Cooldown m_intro;
@@ -27,6 +27,7 @@ class HaunchRaid final : public Cutscene {
 	Animatable m_army_truck_body;
 	Animatable m_army_truck_undercarriage;
 	sf::Vector2f m_exhaust_socket{};
+	sf::Vector2f m_camera_target{};
 	util::RectPath m_truck_path;
 
 	util::BitFlags<HaunchRaidFlags> m_flags{};
@@ -35,6 +36,8 @@ class HaunchRaid final : public Cutscene {
 	NPC* jimmy;
 	NPC* mak;
 	NPC* noble;
+	NPC* wames;
+	NPC* sylvio;
 };
 
 } // namespace fornani

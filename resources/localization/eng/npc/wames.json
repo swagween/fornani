@@ -33,5 +33,15 @@
         }
       ]
     ]
+  },
+  "10": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Peacefully! And yet you bring a pair of mutant grunts with guns pointed at us?"
+        }
+      ]
+    ]
   }
 }

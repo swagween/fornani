@@ -44,5 +44,28 @@
         }
       ]
     ]
+  },
+  "10": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "He already told you, we don't know."
+        }
+      ]
+    ]
+  },
+  "11": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "It's fine."
+        },
+        {
+          "message": "I'll go. Better to keep the peace, right?"
+        }
+      ]
+    ]
   }
 }

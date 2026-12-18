@@ -367,6 +367,8 @@ class Map {
 	float m_water_level{};
 	float m_target_water_level{};
 
+	SceneContext* m_context = nullptr;
+
 	io::Logger m_logger{"Map"};
 	bool m_destroying{false};
 

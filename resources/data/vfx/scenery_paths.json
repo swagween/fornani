@@ -34,7 +34,7 @@
           "position": [600, 252]
         },
         {
-          "position": [1000, 252]
+          "position": [1050, 252]
         }
       ]
     },
@@ -42,13 +42,10 @@
       "label": "depart",
       "path": [
         {
-          "position": [64, 94]
+          "position": [1050, 252]
         },
         {
-          "position": [528, 94]
-        },
-        {
-          "position": [992, 94]
+          "position": [1250, 252]
         }
       ]
     }

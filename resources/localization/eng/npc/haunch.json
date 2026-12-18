@@ -132,7 +132,112 @@
     "suite": [
       [
         {
-          "message": "Well, isn't it just a fine and peaceful afternoon here in Woodshine?"
+          "message": "Now, now, don't all panic and start throwin' rocks again."
+        }
+      ]
+    ]
+  },
+  "11": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Relax, Chieftain. Today I come peacefully."
+        }
+      ]
+    ]
+  },
+  "12": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Heh. Can't be too careful, now, can we?"
+        },
+        {
+          "message": "Anyhow, I'm just here to sort out some orders from the higher-ups."
+        },
+        {
+          "message": "Y'know, the usual bureaucratic type stuff."
+        }
+      ]
+    ]
+  },
+  "13": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "I'm here for Nani."
+        },
+        {
+          "message": "Just gonna ask her a few questions, is all. Nothing violent..."
+        }
+      ]
+    ]
+  },
+  "14": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "I already told you, your wife's blood ain't on my hands."
+        }
+      ]
+    ]
+  },
+  "15": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Easy, Chief. Let's not change the subject."
+        },
+        {
+          "message": "Just tell me where Nani is and I'll leave you alone."
+        }
+      ]
+    ]
+  },
+  "16": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Now, who is this little spitfire? Have we got ourselves a volunteer as our next hostage?"
+        }
+      ]
+    ]
+  },
+  "17": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Have another look at the fine print, Chief. If you can't tell me where Nani is, you leave me little choice."
+        },
+        {
+          "message": "C'mon, kid. You're comin' with us."
+        }
+      ]
+    ]
+  },
+  "18": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Atta boy. Hop in."
+        }
+      ]
+    ]
+  },
+  "19": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "This ain't over, Chief. We'll find your children sooner or later."
         }
       ]
     ]

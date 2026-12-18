@@ -25,7 +25,25 @@
       [
         {
           "codes": [[1, 1]],
+          "contingencies": [
+            {
+              "requirement": 0,
+              "strict": true,
+              "tag": "haunch_raid"
+            }
+          ],
           "message": "What are we doing about Skycorps?"
+        },
+        {
+          "codes": [[1, 5]],
+          "contingencies": [
+            {
+              "requirement": 1,
+              "strict": false,
+              "tag": "haunch_raid"
+            }
+          ],
+          "message": "Any news about Skycorps?"
         },
         {
           "codes": [[1, 2]],
@@ -129,6 +147,17 @@
           "codes": [[1, 0]],
           "message": "That ought to convince Ward to open the gates for you."
         }
+      ],
+      [
+        {
+          "message": "Haven't you heard?"
+        },
+        {
+          "message": "Sergeant Haunch returned, and he took Mak hostage!"
+        },
+        {
+          "message": "Nani... We must do something. I won't see another of our people senselessly killed in the same manner as your mother."
+        }
       ]
     ]
   },
@@ -189,6 +218,65 @@
         {
           "codes": [[23, 10]],
           "message": "You should pay her a visit while you're here."
+        }
+      ]
+    ]
+  },
+  "10": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "What do you want, Haunch?"
+        },
+        {
+          "message": "Don't forget, you signed a treaty. Would you dare dishonor it?"
+        }
+      ]
+    ]
+  },
+  "11": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "Spit it out!"
+        }
+      ]
+    ]
+  },
+  "12": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "She's not here. And your guess is as good as ours as to where she might be."
+        },
+        {
+          "message": "Indeed, young Nani has her mother's spirit."
+        },
+        {
+          "message": "You remember her mother, don't you, Sergeant?"
+        }
+      ]
+    ]
+  },
+  "13": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "You can shift the blame all you want, Sergeant, but the bottom line is that you took her hostage and she never came back!"
+        }
+      ]
+    ]
+  },
+  "14": {
+    "responses": [],
+    "suite": [
+      [
+        {
+          "message": "You will take no more hostages! It violates the treaty!"
         }
       ]
     ]
