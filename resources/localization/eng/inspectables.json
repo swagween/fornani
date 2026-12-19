@@ -2868,6 +2868,21 @@
       }
     ]
   },
+  "study_log_1385022344364042": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"I have done my fair share of research on the native tribespeople. They are not to be trifled with. Everyone knows what happened to the first Pioneers who dared tread on their land...\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
   "study_log_20": {
     "series": [
       {
@@ -2884,6 +2899,21 @@
     ]
   },
   "study_log_2385022344101898": {
+    "series": [
+      {
+        "hide_portrait": true,
+        "output": 0,
+        "suite": [
+          [
+            {
+              "message": "[Captain's Log]: \"I don't intend to take up arms agains them. I merely want to continue what MacGregor started and create a small, peaceful colony from which I can conduct my studies.\""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "study_log_2385022344626186": {
     "series": [
       {
         "hide_portrait": true,

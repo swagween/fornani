@@ -20,6 +20,7 @@ HaunchRaid::HaunchRaid(automa::ServiceProvider& svc, world::Map& map)
 	m_army_truck_undercarriage.push_and_set_animation("moving", {0, 2, 32, -1});
 	m_army_truck_undercarriage.push_animation("stopped", {0, 1, 32, -1});
 	svc.world_clock.set_time(10, 30);
+	svc.music_player.stop();
 
 	auto npcs = map.get_entities<NPC>();
 
@@ -75,7 +76,7 @@ void HaunchRaid::update(automa::ServiceProvider& svc, SceneContext& context, wor
 
 	if (m_flags.consume(HaunchRaidFlags::done)) {
 		m_flags.set(HaunchRaidFlags::over);
-		m_truck_path.set_section("depart");
+		// m_truck_path.set_section("depart");
 		m_truck_path.set_interpolation_type(util::InterpolationType::linear);
 		m_outro.start();
 		return;
@@ -84,10 +85,10 @@ void HaunchRaid::update(automa::ServiceProvider& svc, SceneContext& context, wor
 		context.transition.start();
 	} else if (m_flags.test(HaunchRaidFlags::over) && context.transition.is(graphics::TransitionState::black)) {
 		svc.state_controller.switch_rooms(509, metadata.target_state_on_end, context.transition);
-		svc.state_controller.player_position = sf::Vector2f{5.f, 4.f} * constants::f_cell_size;
+		svc.state_controller.player_position = sf::Vector2f{5.f, 3.5f} * constants::f_cell_size;
 		svc.state_controller.actions.set(automa::Actions::custom_player_position);
-		player.set_sleeping(true);
-		player.set_sleep_timer(512);
+		// player.set_sleeping(true);
+		// player.set_sleep_timer(512);
 		svc.app_flags.set(automa::AppFlags::custom_map_start);
 		svc.world_clock.set_time(17, 30);
 		svc.events.transition_event.dispatch();
@@ -410,15 +411,15 @@ void HaunchRaid::update(automa::ServiceProvider& svc, SceneContext& context, wor
 		}
 		break;
 	case 45:
-		mak->walk();
 		if (!context.console) {
-			cooldowns.pause.start(300);
+			mak->walk();
+			cooldowns.pause.start(500);
 			++progress;
 		}
 		break;
 	case 46:
 		if (cooldowns.pause.is_almost_complete()) {
-			mak->request(NPCAnimationState::turn);
+			mak->request(NPCAnimationState::idle);
 			haunch->flush_and_push(18);
 			haunch->force_engage();
 			++progress;

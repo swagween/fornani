@@ -965,8 +965,7 @@ void Player::set_position(sf::Vector2f new_pos, bool centered) {
 	sf::Vector2f offset{};
 	offset.x = centered ? get_collider().dimensions.x * 0.5f : 0.f;
 	m_sprite_position = new_pos;
-	get_collider().physics.position = new_pos - offset;
-	get_collider().sync_components();
+	get_collider().set_position(new_pos - offset);
 	controller.flush_ability();
 	get_collider().physics.zero();
 	accumulated_forces.clear();
